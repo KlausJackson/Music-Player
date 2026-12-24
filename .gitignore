@@ -1,103 +1,19 @@
-# =========================
-# OS / System
-# =========================
-.DS_Store
-Thumbs.db
+# Dependencies and build output
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
 
-# =========================
-# Logs & temp
-# =========================
+# Logs, temp files, OS and editor files
 *.log
 *.tmp
-*.swp
-*.swo
-*.pid
-*.seed
-
-# =========================
-# Dart / Flutter
-# =========================
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-.packages
-.pub/
-.pub-cache/
-build/
-coverage/
-
-# Generated docs
-**/doc/api/
-**/ios/Flutter/.last_build_id
-
-# Obfuscation / symbols
-app.*.symbols
-app.*.map.json
-
-# =========================
-# IDE / Editors
-# =========================
+.DS_Store
+Thumbs.db
 .idea/
 *.iml
-*.ipr
-*.iws
+.vscode/
 
-# VS Code (uncomment if you want to ignore it)
-# .vscode/
-
-# =========================
-# Android
-# =========================
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
-android/key.properties
-
-# =========================
-# iOS
-# =========================
-ios/Pods/
-ios/.symlinks/
-ios/Flutter/ephemeral/
-ios/Flutter/Flutter.framework
-ios/Flutter/Flutter.podspec
-ios/Flutter/Generated.xcconfig
-
-# =========================
-# macOS
-# =========================
-macos/Pods/
-macos/Flutter/ephemeral/
-
-# =========================
-# Windows
-# =========================
-windows/flutter/ephemeral/
-
-# =========================
-# Linux
-# =========================
-linux/flutter/ephemeral/
-
-# =========================
-# Web
-# =========================
-web/.dart_tool/
-
-# =========================
-# Misc
-# =========================
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
-
-# Flutter metadata (local only)
-.metadata
-
-# Lock file (ignore for apps, keep for packages)
-pubspec.lock
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
