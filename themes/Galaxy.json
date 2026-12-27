@@ -1,0 +1,327 @@
+{
+  "name": "Galaxy",
+  "mode": "dark",
+  "window": {
+    "material": "solid"
+  },
+  "sizes": {
+    "radius": 14,
+    "gap": 12
+  },
+  "colors": {
+    "bg": "#07071a",
+    "raised": "#14142ef8",
+    "hover": "#cfc8ff1f",
+    "line": "#cfc8ff26",
+    "text": "#f5f3ff",
+    "dim": "#b0add0",
+    "accent": "#ffc96b",
+    "accent-text": "#ffd98a",
+    "on-accent": "#1d1300",
+    "danger": "#ff7d9c",
+    "panel": "#0a0a22b0",
+    "widget": "#0b0b24",
+    "window": {
+      "angle": 155,
+      "stops": ["#0b0a26", "#070716", "#170b2e"]
+    }
+  },
+  "effects": {
+    "fps": 24,
+    "let": {
+      "edge": "1 / min(w, h)",
+      "wide": "min(400, w * 0.62)",
+      "far": "sqrt(rand(i, 1))",
+      "spin": "i % 2 * pi + far * 5.2 + (rand(i, 2) + rand(i, 3) - 1) * 0.9 - t * 0.1 * (1.5 - far)",
+      "lit": "play * band(far)"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "Stars",
+              "draw": "dots",
+              "count": 260,
+              "x": "rand(i, 1)",
+              "y": "1 * rand(i, 2)",
+              "size": "0.8 + 1.4 * rand(i, 3) ^ 4",
+              "alpha": "0.15 + 0.6 * rand(i, 4) ^ 2",
+              "color": "#ffffff"
+            },
+            {
+              "note": "Nebulae",
+              "draw": "dots",
+              "count": 1,
+              "x": 0.12,
+              "y": 0.75,
+              "size": 0.01,
+              "glow": 420,
+              "alpha": 0.35,
+              "color": "#5a2bd6"
+            },
+            {
+              "draw": "dots",
+              "count": 1,
+              "x": 0.95,
+              "y": 0.1,
+              "size": 0.01,
+              "glow": 400,
+              "alpha": 0.3,
+              "color": "#c2327e"
+            },
+            {
+              "note": "The heart of the galaxy",
+              "draw": "dots",
+              "count": 1,
+              "x": 0.6,
+              "y": 0.68,
+              "size": 0.01,
+              "glow": "wide * 0.55",
+              "alpha": 0.7,
+              "color": "#ffb36b"
+            }
+          ]
+        },
+        {
+          "area": [0.2, 0.36, 0.8, 0.64],
+          "layers": [
+            {
+              "note": "A turning galaxy. Low notes light up its heart, high ones its arms",
+              "draw": "dots",
+              "count": 620,
+              "x": "0.6 + far * wide * cos(spin) / w",
+              "y": "0.68 + far * wide * (0.42 * sin(spin) + 0.2 * cos(spin)) / h",
+              "size": "1 + 1.5 * rand(i, 4) ^ 2 + 1.6 * lit",
+              "glow": "3 * lit",
+              "alpha": "(0.25 + 0.3 * rand(i, 5) + 0.45 * lit)",
+              "color": ["#fff1d0", "#ffd98a", "#ff9ed2", "#a97bff", "#7ab8ff"],
+              "shade": "far * 0.8 + 0.2 * rand(i, 6)",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "Stars",
+              "draw": "dots",
+              "count": 60,
+              "x": "rand(i, 1)",
+              "y": "1 * rand(i, 2)",
+              "size": "0.8 + 1.4 * rand(i, 3) ^ 4",
+              "alpha": "0.15 + 0.6 * rand(i, 4) ^ 2",
+              "color": "#ffffff"
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "note": "A small galaxy",
+              "draw": "dots",
+              "count": 200,
+              "x": "0.72 + far * 110 * cos(spin) / w",
+              "y": "0.5 + far * 110 * (0.36 * sin(spin) + 0.15 * cos(spin)) / h",
+              "size": "1 + 1.2 * lit",
+              "alpha": "0.25 + 0.5 * lit",
+              "color": ["#ffd98a", "#ff9ed2", "#a97bff", "#7ab8ff"],
+              "shade": "far",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 16,
+          "layers": [
+            {
+              "note": "An orbit",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 7 : -7) / w",
+              "y": "(i == 2 ? h + 7 : -7) / h",
+              "width": "(i < 2 ? 1 : w + 14) / w",
+              "height": "(i < 2 ? h + 14 : 1) / h",
+              "alpha": 0.2,
+              "color": "#cfd4ff"
+            },
+            {
+              "note": "A planet with its tail",
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "y": "0.5 + (rimy(fract(0 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "size": "5 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 7 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#ffd98a", "#ff9ed2"]
+            },
+            {
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0.5 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "y": "0.5 + (rimy(fract(0.5 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "size": "4 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 5.6 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#7ab8ff", "#a97bff"]
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 16,
+          "layers": [
+            {
+              "note": "An orbit",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 7 : -7) / w",
+              "y": "(i == 2 ? h + 7 : -7) / h",
+              "width": "(i < 2 ? 1 : w + 14) / w",
+              "height": "(i < 2 ? h + 14 : 1) / h",
+              "alpha": 0.2,
+              "color": "#cfd4ff"
+            },
+            {
+              "note": "A planet with its tail",
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "y": "0.5 + (rimy(fract(0 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "size": "5 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 7 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#ffd98a", "#ff9ed2"]
+            },
+            {
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0.5 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "y": "0.5 + (rimy(fract(0.5 + t * 0.22 - i * 0.007)) - 0.5) * (1 + 2 * 7 * edge)",
+              "size": "4 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 5.6 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#7ab8ff", "#a97bff"]
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 8,
+          "layers": [
+            {
+              "note": "An orbit",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 4 : -4) / w",
+              "y": "(i == 2 ? h + 4 : -4) / h",
+              "width": "(i < 2 ? 1 : w + 8) / w",
+              "height": "(i < 2 ? h + 8 : 1) / h",
+              "alpha": 0.2,
+              "color": "#cfd4ff"
+            },
+            {
+              "note": "A planet with its tail",
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0 + t * 0.3 - i * 0.007)) - 0.5) * (1 + 2 * 4 * edge)",
+              "y": "0.5 + (rimy(fract(0 + t * 0.3 - i * 0.007)) - 0.5) * (1 + 2 * 4 * edge)",
+              "size": "3.5 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 4.9 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#ffd98a", "#ff9ed2"]
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "An orbit",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 14 : -14) / w",
+              "y": "(i == 2 ? h + 14 : -14) / h",
+              "width": "(i < 2 ? 1 : w + 28) / w",
+              "height": "(i < 2 ? h + 28 : 1) / h",
+              "alpha": 0.2,
+              "color": "#cfd4ff"
+            },
+            {
+              "note": "An orbit",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 28 : -28) / w",
+              "y": "(i == 2 ? h + 28 : -28) / h",
+              "width": "(i < 2 ? 1 : w + 56) / w",
+              "height": "(i < 2 ? h + 56 : 1) / h",
+              "alpha": 0.2,
+              "color": "#cfd4ff"
+            },
+            {
+              "note": "An orbit",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 42 : -42) / w",
+              "y": "(i == 2 ? h + 42 : -42) / h",
+              "width": "(i < 2 ? 1 : w + 84) / w",
+              "height": "(i < 2 ? h + 84 : 1) / h",
+              "alpha": 0.2,
+              "color": "#cfd4ff"
+            },
+            {
+              "note": "A planet with its tail",
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0 + t * 0.11 - i * 0.007)) - 0.5) * (1 + 2 * 14 * edge)",
+              "y": "0.5 + (rimy(fract(0 + t * 0.11 - i * 0.007)) - 0.5) * (1 + 2 * 14 * edge)",
+              "size": "9 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 12.6 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#ffd98a", "#ff9ed2"]
+            },
+            {
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0.4 + t * 0.07 - i * 0.007)) - 0.5) * (1 + 2 * 28 * edge)",
+              "y": "0.5 + (rimy(fract(0.4 + t * 0.07 - i * 0.007)) - 0.5) * (1 + 2 * 28 * edge)",
+              "size": "14 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 19.6 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#7ab8ff", "#a97bff"]
+            },
+            {
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "0.5 + (rimx(fract(0.75 + t * 0.045 - i * 0.007)) - 0.5) * (1 + 2 * 42 * edge)",
+              "y": "0.5 + (rimy(fract(0.75 + t * 0.045 - i * 0.007)) - 0.5) * (1 + 2 * 42 * edge)",
+              "size": "7 * (i == 0 ? 1 + 0.5 * beat : 0.55 * (1 - p))",
+              "glow": "i == 0 ? 9.8 : 2",
+              "alpha": "play * (i == 0 ? 1 : 0.7 * (1 - p))",
+              "color": ["#ff9ed2", "#a97bff"]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

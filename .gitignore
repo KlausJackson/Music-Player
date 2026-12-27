@@ -1,9 +1,6 @@
-# Dependencies and build output
-node_modules/
-dist/
-src-tauri/target/
-src-tauri/gen/schemas/
-
+# Build output
+target/
+docs/
 # Logs, temp files, OS and editor files
 *.log
 *.tmp

@@ -1,0 +1,247 @@
+{
+  "name": "City Rain",
+  "mode": "dark",
+  "window": {
+    "material": "solid"
+  },
+  "sizes": {
+    "radius": 10,
+    "gap": 12
+  },
+  "colors": {
+    "bg": "#0d131d",
+    "raised": "#18212ff8",
+    "hover": "#cfe0ff1c",
+    "line": "#cfe0ff24",
+    "text": "#f1f4fa",
+    "dim": "#a3b0c4",
+    "accent": "#ffc46b",
+    "accent-text": "#ffd08a",
+    "on-accent": "#1f1300",
+    "danger": "#ff7f8f",
+    "panel": "#0b111bb8",
+    "widget": "#101826",
+    "window": {
+      "angle": 180,
+      "stops": ["#131c2cf0", "#1d2a3ff0", "#33344af0"]
+    }
+  },
+  "effects": {
+    "fps": 20,
+    "let": {
+      "edge": "1 / min(w, h)",
+      "plot": "max(56, w / 32)",
+      "roof": "(118 + 210 * rand(house, 1) ^ 1.4)",
+      "house": "floor(i / 60)",
+      "level_n": "floor(i % 60 / 4)",
+      "pane": "i % 4",
+      "fall": "fract(t * (0.9 + 0.7 * rand(i, 1)) + rand(i, 2))",
+      "lap": "floor(t * (0.9 + 0.7 * rand(i, 1)) + rand(i, 2))",
+      "storm": "play * (rand(floor(t / 1.5), 4) > 0.8) * max(0, 1 - fract(t / 1.5) * 5) * (0.4 + 0.6 * bass)",
+      "slide": "fract(t * (0.08 + 0.12 * rand(i, 1)) + rand(i, 2) + 0.03 * sin(t * 2 + i))"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "Street lights, out of focus",
+              "draw": "dots",
+              "count": 26,
+              "x": "rand(i, 11)",
+              "y": "0.35 + 0.5 * rand(i, 12)",
+              "size": "26 + 60 * rand(i, 13)",
+              "alpha": "0.05 + 0.1 * rand(i, 14)",
+              "color": ["#ffc46b", "#ff6f91", "#5fd4d0", "#ffc46b"],
+              "shade": "rand(i, 15)"
+            },
+            {
+              "note": "The city",
+              "draw": "bars",
+              "count": "ceil(w / plot)",
+              "x": "i * plot / w",
+              "y": "1 - (118 + 210 * rand(i, 1) ^ 1.4) / h",
+              "width": "(plot - 3) / w",
+              "height": 1,
+              "alpha": 0.85,
+              "color": "#0a0f18"
+            }
+          ]
+        },
+        {
+          "area": [0, 0.5, 1, 0.5],
+          "layers": [
+            {
+              "note": "Its windows. The sound lights them from the ground up",
+              "draw": "bars",
+              "count": "min(1980, ceil(w / plot) * 60)",
+              "when": "level_n >= 0",
+              "x": "(house * plot + (plot - 45) / 2 + pane * 12) / w",
+              "y": "1 - (level_n * 17 + 24) / h",
+              "width": "6 / w",
+              "height": "9 / h",
+              "alpha": "(level_n * 17 + 30 < roof) * max(0.4 * (rand(i, floor(t * 0.12 + rand(i, 3)), 4) < 0.14), 0.42 * play * (level_n < 1 + 13 * band(house * plot / w)))",
+              "color": ["#ffc46b", "#ffe3b0", "#5fd4d0"],
+              "shade": "rand(i, 5) ^ 3"
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "note": "Lightning far away",
+              "draw": "area",
+              "when": "storm > 0.01",
+              "y": 0,
+              "to": 0.7,
+              "fade": 0,
+              "alpha": "0.3 * storm",
+              "color": "#cfe0ff",
+              "add": true
+            },
+            {
+              "draw": "line",
+              "when": "storm > 0.01",
+              "count": 12,
+              "x": "0.15 + 0.7 * rand(floor(t / 1.5), 6) + 0.05 * (rand(i, floor(t / 1.5)) - 0.5) + 0.05 * p",
+              "y": "0.6 * p",
+              "width": 2,
+              "glow": 8,
+              "alpha": "storm",
+              "color": "#e8f0ff",
+              "add": true
+            },
+            {
+              "note": "Rain",
+              "draw": "dots",
+              "when": "play",
+              "count": 80,
+              "x": "1.1 * rand(i, lap, 3) - 0.04 * fall",
+              "y": "1.1 * fall - 0.05",
+              "x2": "1.1 * rand(i, lap, 3) - 0.04 * fall - 2 / w",
+              "y2": "1.1 * fall - 0.05 + (14 + 16 * rand(i, 4)) / h",
+              "size": 1.3,
+              "alpha": "play * (0.12 + 0.3 * level)",
+              "color": "#cfe0ff"
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "layers": [
+            {
+              "note": "Rain",
+              "draw": "dots",
+              "when": "play",
+              "count": 26,
+              "x": "1.1 * rand(i, lap, 3)",
+              "y": "1.2 * fall - 0.1",
+              "x2": "1.1 * rand(i, lap, 3) - 2 / w",
+              "y2": "1.2 * fall - 0.1 + 14 / h",
+              "size": 1.2,
+              "alpha": "play * (0.15 + 0.3 * level)",
+              "color": "#cfe0ff"
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 18,
+          "layers": [
+            {
+              "note": "A street lamp that glows with the bass",
+              "draw": "halo",
+              "size": "16 * (0.6 + 0.4 * max(bass, beat))",
+              "alpha": "0.15 + 0.6 * play * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ffc46b", "#ff9f5a", "#ffc46b"]
+            },
+            {
+              "note": "Drops that run down the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 7,
+              "x": "rand(i, 6)",
+              "y": "slide",
+              "x2": "rand(i, 6) + 0.4 * edge * sin(t + i)",
+              "y2": "max(0, slide - 0.12 * rand(i, 7))",
+              "size": "2.4 * (0.5 + 0.5 * rand(i, 8))",
+              "alpha": "play * 0.4 * min(1, 6 * (1 - slide))",
+              "color": "#eaf2ff"
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 18,
+          "layers": [
+            {
+              "note": "A street lamp that glows with the bass",
+              "draw": "halo",
+              "size": "16 * (0.6 + 0.4 * max(bass, beat))",
+              "alpha": "0.15 + 0.6 * play * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ffc46b", "#ff9f5a", "#ffc46b"]
+            },
+            {
+              "note": "Drops that run down the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 9,
+              "x": "rand(i, 6)",
+              "y": "slide",
+              "x2": "rand(i, 6) + 0.4 * edge * sin(t + i)",
+              "y2": "max(0, slide - 0.12 * rand(i, 7))",
+              "size": "2.4 * (0.5 + 0.5 * rand(i, 8))",
+              "alpha": "play * 0.4 * min(1, 6 * (1 - slide))",
+              "color": "#eaf2ff"
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 8,
+          "layers": [
+            {
+              "note": "A street lamp that glows with the bass",
+              "draw": "halo",
+              "size": "7 * (0.6 + 0.4 * max(bass, beat))",
+              "alpha": "0.15 + 0.6 * play * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ffc46b", "#ff9f5a", "#ffc46b"]
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "A street lamp that glows with the bass",
+              "draw": "halo",
+              "size": "46 * (0.6 + 0.4 * max(bass, beat))",
+              "alpha": "0.15 + 0.6 * play * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ffc46b", "#ff9f5a", "#ffc46b"]
+            },
+            {
+              "note": "Drops that run down the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 34,
+              "x": "rand(i, 6)",
+              "y": "slide",
+              "x2": "rand(i, 6) + 0.4 * edge * sin(t + i)",
+              "y2": "max(0, slide - 0.12 * rand(i, 7))",
+              "size": "5 * (0.5 + 0.5 * rand(i, 8))",
+              "alpha": "play * 0.4 * min(1, 6 * (1 - slide))",
+              "color": "#eaf2ff"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

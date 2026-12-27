@@ -1,0 +1,215 @@
+import { Theme, Icon, IconPath, Pressable, IconButton, MenuEntry, PopupMenu, Toast, Backdrop, Effects, EffectsHost, EffectBox, Look, Sizes } from "@slimui";
+import { Icons } from "icons.slint";
+import { Song, Tile, Section, Choice, Player, View, Ask, Settings } from "state.slint";
+import { Pages } from "pages.slint";
+import { PlayerBar, NowPlaying, Queue } from "player.slint";
+import { Dialogs } from "dialogs.slint";
+import { Cover } from "songs.slint";
+
+export { Theme, EffectsHost, EffectBox, Look, Sizes, Icons, IconPath, MenuEntry, Song, Tile, Section, Choice, Player, View, Ask, Settings }
+
+component Tab inherits Pressable {
+    in property <string> name;
+    in property <string> icon;
+    in property <string> target;
+    in property <bool> on;
+    label: name;
+    accessible-role: tab;
+    accessible-item-selected: on;
+    height: View.phone ? 52px : 44px;
+    horizontal-stretch: 1;
+    clicked => { View.go(root.target); }
+    if !View.phone: Rectangle {
+        border-radius: Theme.radius;
+        background: root.on ? Theme.hover : transparent;
+        HorizontalLayout {
+            padding-left: 12px;
+            spacing: 14px;
+            VerticalLayout { alignment: center; Icon { icon: Icons.get(root.icon); size: 22px; tint: root.on || root.hover ? Theme.text : Theme.dim; } }
+            Text { text: root.name; horizontal-stretch: 1; font-size: Theme.font; font-weight: 600; color: root.on || root.hover ? Theme.text : Theme.dim; vertical-alignment: center; }
+        }
+    }
+    if View.phone: VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+        HorizontalLayout { alignment: center; Icon { icon: Icons.get(root.icon); size: 22px; tint: root.on ? Theme.accent-text : Theme.dim; } }
+        Text { text: root.name; font-size: 12px; font-weight: 600; horizontal-alignment: center; color: root.on ? Theme.accent-text : Theme.dim; }
+    }
+}
+
+component Tabs {
+    private property <[{id: string, name: string, icon: string}]> tabs: [
+        { id: "home", name: "Home", icon: "home" },
+        { id: "library", name: "Library", icon: "library" },
+        { id: "search", name: "Search", icon: "search" },
+        { id: "playlists", name: "Playlists", icon: "playlist" },
+        { id: "settings", name: "Settings", icon: "settings" },
+    ];
+    in property <string> current;
+    if !View.phone: VerticalLayout {
+        padding: 12px;
+        padding-top: 16px;
+        spacing: 2px;
+        alignment: start;
+        HorizontalLayout {
+            alignment: start;
+            padding-left: 8px;
+            padding-bottom: 18px;
+            Image { source: @image-url("logo.png"); width: 48px; height: 48px; image-rendering: smooth; accessible-role: none; }
+        }
+        for t in root.tabs: Tab { name: t.name; icon: t.icon; target: t.id; on: root.current == t.id; }
+    }
+    if View.phone: HorizontalLayout {
+        for t in root.tabs: Tab { name: t.name; icon: t.icon; target: t.id; on: root.current == t.id; preferred-width: 0px; }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Music Player";
+    icon: @image-url("logo.png");
+    preferred-width: 1120px;
+    preferred-height: 740px;
+    min-width: 340px;
+    min-height: 420px;
+    background: Theme.custom ? transparent : Theme.bg;
+    default-font-size: Theme.font;
+    default-font-family: Theme.family;
+
+    private property <bool> narrow: self.width < 760px;
+    private property <length> volume-width: max(100px, min(240px, 100px + (self.width - 1120px) * 0.6));
+    private property <bool> dark: Theme.dark;
+    init => { keys.focus(); }
+    changed volume-width => { View.volume-width = self.volume-width; }
+    changed narrow => { View.phone = self.narrow; }
+    changed dark => { root.theme-changed(self.dark); }
+    callback theme-changed(dark: bool);
+    private property <length> top-gap: self.safe-area-insets.top;
+    private property <length> bottom-gap: self.safe-area-insets.bottom;
+    private property <int> visit: View.visit;
+    callback key(name: string) -> bool;
+    public function is-narrow() -> bool { return self.narrow; }
+    public function is-dark() -> bool { return Theme.dark; }
+    /// Give the keyboard back to the window, for shortcuts.
+    public function focus-window() { keys.focus(); }
+    changed visit => { if (View.page != "search") { keys.focus(); } }
+
+    Backdrop { }
+    keys := FocusScope {
+        key-pressed(e) => {
+            if (e.modifiers.control && (e.text == "f" || e.text == "F")) { return root.key("find") ? accept : reject; }
+            if (e.modifiers.control || e.modifiers.alt || e.modifiers.meta) { return reject; }
+            if (e.text == " ") { return root.key("toggle") ? accept : reject; }
+            if (e.text == Key.RightArrow) { return root.key("forward") ? accept : reject; }
+            if (e.text == Key.LeftArrow) { return root.key("backward") ? accept : reject; }
+            if (e.text == Key.Escape) { return root.key("escape") ? accept : reject; }
+            if (e.text == Key.Back) { return root.key("back") ? accept : reject; }
+            reject
+        }
+        VerticalLayout {
+            visible: !(Theme.custom && View.now-open && Player.has-song);
+            padding-bottom: View.phone ? 0px : root.bottom-gap;
+            HorizontalLayout {
+                vertical-stretch: 1;
+                if !View.phone: Rectangle {
+                    width: 212px;
+                    Tabs { x: 0px; y: root.top-gap; width: 100%; height: parent.height - self.y; current: View.section-tab; }
+                    Rectangle { x: parent.width - 1px; width: 1px; background: Theme.line; }
+                }
+                Pages { horizontal-stretch: 1; vertical-stretch: 1; safe-top: root.top-gap; }
+            }
+            if Player.has-song: PlayerBar { }
+            if View.phone: Rectangle {
+                background: Theme.panel;
+                height: 60px + root.bottom-gap;
+                Rectangle { y: 0px; height: 1px; background: Theme.line; }
+                Tabs { x: 0px; y: 4px; width: 100%; height: 52px; current: View.section-tab; }
+            }
+        }
+        if View.now-open && Player.has-song: NowPlaying { width: 100%; height: 100%; safe-top: root.top-gap; safe-bottom: root.bottom-gap; }
+        if View.queue-open: Queue { width: 100%; height: 100%; safe-top: root.top-gap; safe-bottom: root.bottom-gap; }
+        if Ask.kind != "": Dialogs { covered: root.virtual-keyboard-size.height; }
+        if View.menu-open: PopupMenu {
+            entries: View.menu-entries;
+            at-x: View.menu-x;
+            at-y: View.menu-y;
+            picked(i) => { View.menu-picked(i); }
+            closed => { View.menu-closed(); }
+        }
+        if View.toast != "": Toast { text: View.toast; bottom: root.bottom-gap + (View.phone ? 210px : 128px); }
+    }
+}
+
+/// Small player that stays on top of other windows. Drag it anywhere.
+export component MiniWindow inherits Window {
+    title: "Mini player";
+    icon: @image-url("logo.png");
+    width: 360px;
+    height: 96px;
+    no-frame: true;
+    always-on-top: true;
+    background: Theme.custom ? transparent : Theme.raised;
+    default-font-size: Theme.font;
+    default-font-family: Theme.family;
+    callback dismissed();
+
+    Backdrop { place: "widget-window"; fill: Theme.widget; }
+    WindowMoveArea { }
+    HorizontalLayout {
+        spacing: 12px;
+        Pressable {
+            width: 93px;
+            label: "Open Music Player";
+            clicked => { Player.show-main(); }
+            Rectangle {
+                x: Theme.gap;
+                y: Theme.gap;
+                width: 93px - 2 * Theme.gap;
+                height: self.width;
+                Cover { width: 100%; height: 100%; source: Player.cover; }
+                Effects { place: "widget-cover"; picture: Player.cover; }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: Player.has-song ? Player.title : "Nothing playing"; font-weight: 600; font-size: 18px; color: Theme.text; overflow: elide; }
+            Text { text: Player.artist; font-size: Theme.font; color: Theme.dim; overflow: elide; }
+            HorizontalLayout {
+                alignment: start;
+                IconButton { size: 32px; icon-size: 18px; strong: true; enabled: Player.has-song; icon: Icons.get("previous"); label: "Previous"; clicked => { Player.previous(); } }
+                IconButton { size: 32px; strong: true; enabled: Player.has-song; icon: Icons.get(Player.playing ? "pause" : "play"); label: Player.playing ? "Pause" : "Play"; clicked => { Player.toggle(); } }
+                IconButton { size: 32px; icon-size: 18px; strong: true; enabled: Player.has-song; icon: Icons.get("next"); label: "Next"; clicked => { Player.next(); } }
+            }
+        }
+        VerticalLayout {
+            padding: 2px;
+            alignment: start;
+            IconButton { size: 28px; icon-size: 14px; icon: Icons.get("close"); label: "Close mini player"; clicked => { root.dismissed(); } }
+        }
+    }
+    Rectangle {
+        x: 0px;
+        y: parent.height - 3px;
+        height: 3px;
+        width: parent.width * (Player.duration > 0 ? min(1, Player.position / Player.duration) : 0);
+        background: Theme.accent;
+    }
+}
+
+export component Tray inherits SystemTrayIcon {
+    icon: @image-url("logo.png");
+    tooltip: "Music Player";
+    in property <bool> playing;
+    callback open();
+    callback toggle();
+    callback next();
+    callback quit();
+    clicked => { root.open(); }
+    Menu {
+        MenuItem { title: "Open Music Player"; activated => { root.open(); } }
+        MenuItem { title: root.playing ? "Pause" : "Play"; activated => { root.toggle(); } }
+        MenuItem { title: "Next"; activated => { root.next(); } }
+        MenuSeparator { }
+        MenuItem { title: "Quit"; activated => { root.quit(); } }
+    }
+}

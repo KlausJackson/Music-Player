@@ -1,0 +1,329 @@
+import { Theme, Icon, Pressable, Button, IconButton, Slider, Scroll, Effects } from "@slimui";
+import { Icons } from "icons.slint";
+import { Player, View } from "state.slint";
+import { Cover, SongList } from "songs.slint";
+
+component Dim inherits Text {
+    font-size: Theme.font;
+    color: Theme.dim;
+    vertical-alignment: center;
+}
+
+component Controls inherits HorizontalLayout {
+    in property <bool> big;
+    spacing: 4px;
+    alignment: big ? space-between : center;
+    VerticalLayout {
+        alignment: center;
+        IconButton { size: root.big ? 48px : 40px; icon: Icons.get("shuffle"); on: Player.shuffle; label: "Shuffle"; clicked => { Player.toggle-shuffle(); } }
+    }
+    VerticalLayout {
+        alignment: center;
+        IconButton { size: root.big ? 48px : 40px; icon-size: root.big ? 28px : 20px; strong: true; icon: Icons.get("previous"); label: "Previous"; clicked => { Player.previous(); } }
+    }
+    VerticalLayout {
+        alignment: center;
+        Pressable {
+            width: root.big ? 68px : 40px;
+            height: self.width;
+            label: Player.playing ? "Pause" : "Play";
+            clicked => { Player.toggle(); }
+            Rectangle {
+                border-radius: Theme.radius;
+                background: Theme.text;
+                Icon { icon: Icons.get(Player.playing ? "pause" : "play"); size: root.big ? 32px : 20px; tint: Theme.bg; }
+            }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        IconButton { size: root.big ? 48px : 40px; icon-size: root.big ? 28px : 20px; strong: true; icon: Icons.get("next"); label: "Next"; clicked => { Player.next(); } }
+    }
+    VerticalLayout {
+        alignment: center;
+        IconButton {
+            size: root.big ? 48px : 40px;
+            icon: Icons.get("repeat");
+            on: Player.repeat != 0;
+            label: Player.repeat == 0 ? "Repeat off" : Player.repeat == 1 ? "Repeat queue" : "Repeat song";
+            clicked => { Player.cycle-repeat(); }
+            if Player.repeat == 2: Text { x: parent.width - 11px; y: 2px; text: "1"; font-size: 11px; font-weight: 700; color: Theme.accent-text; }
+        }
+    }
+}
+
+component Heart inherits IconButton {
+    icon: Icons.get(Player.favorite ? "heartOn" : "heart");
+    on: Player.favorite;
+    label: Player.favorite ? "Remove from favorites" : "Add to favorites";
+    clicked => { Player.toggle-favorite(); }
+}
+
+component Position inherits Slider {
+    value: Player.position;
+    maximum: max(1, Player.duration);
+    step: 0.1;
+    lazy: true;
+    label: "Position";
+    changed(to) => { Player.seek(to); }
+}
+
+component SongButton inherits Pressable {
+    height: 48px;
+    horizontal-stretch: 1;
+    has-menu: true;
+    label: "Open player: " + Player.title;
+    clicked => { View.open-now(); }
+    menu(x, y) => { Player.menu(x, y); }
+    HorizontalLayout {
+        spacing: 12px;
+        Rectangle {
+            width: 48px;
+            Cover { width: 100%; height: 100%; source: Player.cover; }
+            Effects { place: "cover"; picture: Player.cover; }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: Player.title; font-size: 18px; font-weight: 600; color: Theme.text; overflow: elide; }
+            Text { text: Player.artist; font-size: Theme.font; color: Theme.dim; overflow: elide; }
+        }
+    }
+}
+
+export component PlayerBar inherits Rectangle {
+    background: Theme.panel;
+    // Never taller than needed, or it would share the free height with the page.
+    max-height: content.preferred-height;
+    content := VerticalLayout {
+        Rectangle { height: 1px; background: Theme.line; }
+        HorizontalLayout {
+            height: 28px;
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 10px;
+            Dim { text: Player.clock(Player.position); min-width: 48px; }
+            VerticalLayout { alignment: center; horizontal-stretch: 1; Position { } }
+            Dim { text: Player.clock(Player.duration); min-width: 48px; horizontal-alignment: right; }
+        }
+        if !View.phone: HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-bottom: 10px;
+            spacing: 16px;
+            HorizontalLayout { preferred-width: 0px; horizontal-stretch: 1; SongButton { } }
+            Controls { horizontal-stretch: 0; }
+            HorizontalLayout {
+                preferred-width: 0px;
+                horizontal-stretch: 1;
+                alignment: end;
+                VerticalLayout { alignment: center; Heart { } }
+                VerticalLayout { alignment: center; IconButton { icon: Icons.get("queue"); label: "Queue"; clicked => { View.open-queue(); } } }
+                VerticalLayout { alignment: center; IconButton { icon: Icons.get("popout"); label: "Mini player on top"; clicked => { Player.toggle-mini(); } } }
+                VerticalLayout { alignment: center; IconButton { icon: Icons.get(Player.volume > 0 ? "volume" : "mute"); label: Player.volume > 0 ? "Mute" : "Unmute"; clicked => { Player.mute(); } } }
+                VerticalLayout { alignment: center; Slider { width: View.volume-width; value: Player.volume; label: "Volume"; changed(to) => { Player.set-volume(to); } } }
+            }
+        }
+        if View.phone: VerticalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-bottom: 8px;
+            spacing: 4px;
+            SongButton { }
+            HorizontalLayout {
+                Controls { }
+                Rectangle { horizontal-stretch: 1; }
+                VerticalLayout { alignment: center; Heart { } }
+                VerticalLayout { alignment: center; IconButton { icon: Icons.get("queue"); label: "Queue"; clicked => { View.open-queue(); } } }
+            }
+        }
+    }
+}
+
+component Tune inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> shown;
+    in property <float> value;
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <float> step;
+    callback changed(value: float);
+    callback reset();
+    spacing: 14px;
+    Text { text: root.name; min-width: 64px; font-size: Theme.font; color: Theme.dim; vertical-alignment: center; }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        Slider { value: root.value; minimum: root.minimum; maximum: root.maximum; step: root.step; label: root.name; changed(v) => { root.changed(v); } reset => { root.reset(); } }
+    }
+    Pressable {
+        width: 56px;
+        height: 32px;
+        label: "Reset " + root.name;
+        clicked => { root.reset(); }
+        Text { width: 100%; text: root.shown; font-size: Theme.font; color: Theme.text; horizontal-alignment: right; vertical-alignment: center; }
+    }
+}
+
+component Panel inherits VerticalLayout {
+    spacing: View.phone ? 16px : 26px;
+    HorizontalLayout {
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 6px;
+            Text { text: Player.title; font-size: View.phone ? 22px : 32px; font-weight: 700; color: Theme.text; wrap: word-wrap; overflow: elide; vertical-alignment: bottom; height: View.phone ? 58px : 84px; }
+            HorizontalLayout {
+                alignment: start;
+                Pressable {
+                    label: "Go to artist";
+                    min-width: min(360px, name.preferred-width);
+                    height: 28px;
+                    clicked => { Player.open-artist(); }
+                    name := Text { width: 100%; text: Player.artist; font-size: 18px; color: parent.hover ? Theme.text : Theme.dim; overflow: elide; }
+                }
+            }
+        }
+        VerticalLayout { alignment: start; Heart { icon-size: 24px; } }
+    }
+    VerticalLayout {
+        Position { }
+        HorizontalLayout {
+            Dim { text: Player.clock(Player.position); font-size: Theme.font; horizontal-stretch: 1; }
+            Dim { text: Player.clock(Player.duration); font-size: Theme.font; }
+        }
+    }
+    Controls { big: true; }
+    VerticalLayout {
+        if !View.phone-device: Tune {
+            name: "Volume";
+            shown: round(Player.volume * 100) + "%";
+            value: Player.volume;
+            maximum: 1;
+            step: 0.01;
+            changed(v) => { Player.set-volume(v); }
+            reset => { Player.set-volume(1); }
+        }
+        Tune {
+            name: "Speed";
+            shown: round(Player.speed * 100) / 100 + "×";
+            value: Player.speed;
+            minimum: 0.5;
+            maximum: 2;
+            step: 0.05;
+            changed(v) => { Player.set-speed(v); }
+            reset => { Player.set-speed(1); }
+        }
+    }
+}
+
+component BigCover {
+    Cover { width: 100%; height: 100%; source: Player.big-cover; }
+    Effects { place: "big-cover"; picture: Player.big-cover; }
+}
+
+/// The full-window player. Drag it down to put it away.
+export component NowPlaying inherits Rectangle {
+    in property <length> safe-top;
+    in property <length> safe-bottom;
+    private property <length> pulled: grab.pressed ? max(0px, grab.mouse-y - grab.pressed-y) : 0px;
+    y: pulled;
+    // A theme's own background shows instead; the page behind is hidden then.
+    background: Theme.custom ? transparent : Theme.bg;
+    grab := TouchArea {
+        // Measured against the window, since this area moves along with the pointer.
+        property <length> from;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.up && root.pulled > 120px) { View.close-overlay(); }
+        }
+        scroll-event(e) => { accept }
+    }
+    VerticalLayout {
+        padding-top: root.safe-top;
+        padding-bottom: root.safe-bottom;
+        HorizontalLayout {
+            padding: 10px;
+            IconButton { icon: Icons.get("down"); label: "Close player"; clicked => { View.close-overlay(); } }
+            Rectangle { horizontal-stretch: 1; }
+            IconButton { icon: Icons.get("queue"); label: "Queue"; clicked => { View.open-queue(); } }
+            IconButton { icon: Icons.get("more"); label: "More"; clicked => { Player.menu(self.absolute-position.x + self.width, self.absolute-position.y + self.height); } }
+        }
+        if !View.phone: wide := HorizontalLayout {
+            property <length> art: min(root.width * 0.42, root.height - 150px);
+            alignment: center;
+            spacing: 56px;
+            padding-left: 32px;
+            padding-right: 32px;
+            padding-bottom: 40px;
+            vertical-stretch: 1;
+            VerticalLayout { alignment: center; BigCover { width: wide.art; height: wide.art; } }
+            VerticalLayout { alignment: center; Panel { width: min(440px, max(280px, root.width - wide.art - 120px)); } }
+        }
+        if View.phone: tall := VerticalLayout {
+            property <length> art: min(root.width - 48px, root.height * 0.42);
+            alignment: space-around;
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-bottom: 12px;
+            vertical-stretch: 1;
+            HorizontalLayout { alignment: center; BigCover { width: tall.art; height: tall.art; } }
+            Panel { }
+        }
+    }
+}
+
+export component Queue {
+    in property <length> safe-top;
+    in property <length> safe-bottom;
+    Rectangle { background: #00000066; }
+    TouchArea { clicked => { View.close-overlay(); } scroll-event(e) => { accept } }
+    Rectangle {
+        x: parent.width - self.width;
+        width: min(480px, parent.width);
+        background: Theme.raised;
+        TouchArea { scroll-event(e) => { accept } }
+        VerticalLayout {
+            padding-top: root.safe-top;
+            padding-bottom: root.safe-bottom;
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 20px;
+                spacing: 8px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: "Queue"; font-size: 20px; font-weight: 700; color: Theme.text; }
+                    Text { text: View.queue-detail; font-size: Theme.font; color: Theme.dim; overflow: elide; }
+                }
+                Button { text: "Clear"; enabled: View.queue.length > 0; clicked => { View.clear-queue(); } }
+                IconButton { icon: Icons.get("close"); label: "Close"; clicked => { View.close-overlay(); } }
+            }
+            scroll := Scroll {
+                vertical-stretch: 1;
+                pan: !songs.dragging;
+                content-height: songs.height + 16px;
+                songs := SongList {
+                    x: 10px;
+                    y: 0px;
+                    width: parent.width - 24px;
+                    songs: View.queue;
+                    list: "queue";
+                    compact: true;
+                    movable: true;
+                    view-top: scroll.absolute-position.y;
+                    view-height: scroll.height;
+                    scroll-by(d) => { scroll.by(d); }
+                }
+                if View.queue.length == 0: Text {
+                    x: 20px;
+                    y: 48px;
+                    width: parent.width - 40px;
+                    text: "Nothing queued. Play a song, or use its menu to add it here.";
+                    wrap: word-wrap;
+                    font-size: Theme.font;
+                    color: Theme.dim;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+    }
+}

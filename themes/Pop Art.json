@@ -1,0 +1,224 @@
+{
+  "name": "Pop Art",
+  "mode": "light",
+  "font": ["Bahnschrift", "Arial Black", "Roboto Condensed"],
+  "window": {
+    "material": "solid"
+  },
+  "sizes": {
+    "radius": 3,
+    "gap": 12
+  },
+  "colors": {
+    "bg": "#fff7dc",
+    "raised": "#ffffff",
+    "hover": "#11111120",
+    "line": "#111111",
+    "text": "#111111",
+    "dim": "#4c4636",
+    "accent": "#ff2e4d",
+    "accent-text": "#c4001f",
+    "on-accent": "#ffffff",
+    "danger": "#c4001f",
+    "panel": "#ffffff",
+    "widget": "#ffe04a",
+    "window": {
+      "angle": 135,
+      "stops": ["#ffe04a", "#ffd60a"]
+    }
+  },
+  "effects": {
+    "fps": 24,
+    "let": {
+      "edge": "1 / min(w, h)",
+      "cell": "max(18, w / 64)",
+      "cols": "ceil(w / cell) + 1",
+      "row": "floor(i / cols)",
+      "across": "i % cols",
+      "bang": "(0.15 + 0.35 * rand(i, floor(t * 6)) + 0.5 * play * max(bass, beat) * rand(i, 3))"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "Rays",
+              "draw": "dots",
+              "count": 26,
+              "x": "1 + 0.04 * cos(pi / 2 + (i + 0.5) / n * pi / 2)",
+              "y": "0.0",
+              "x2": "1 + 1.6 * cos(pi / 2 + (i + 0.5) / n * pi / 2)",
+              "y2": "1.6 * w / h * sin(pi / 2 + (i + 0.5) / n * pi / 2)",
+              "size": "w * 0.018",
+              "alpha": 0.55,
+              "color": "#fff3b0"
+            },
+            {
+              "note": "Printed dots in the corner",
+              "draw": "dots",
+              "count": 900,
+              "x": "(i % 45 * 16 + floor(i / 45) % 2 * 8) / w",
+              "y": "floor(i / 45) * 14 / h",
+              "size": "13 * max(0, 1 - sqrt((i % 45 * 16) ^ 2 + (floor(i / 45) * 14) ^ 2) / 430)",
+              "alpha": 0.55,
+              "color": "#ffae34"
+            }
+          ]
+        },
+        {
+          "area": [0, 0.52, 1, 0.48],
+          "layers": [
+            {
+              "note": "The sound in printed dots: the louder a note, the bigger and higher",
+              "draw": "dots",
+              "count": "min(2000, cols * 16)",
+              "x": "(across + (row % 2) * 0.5) * cell / w",
+              "y": "1 - (row * cell * 0.86 + 104) / h",
+              "size": "cell * 1.02 * clamp(play * band(across / cols) * 1.25 + 0.3 - row / 13, 0, 1)",
+              "alpha": 0.42,
+              "color": ["#00a6e0", "#ff6a3d"],
+              "shade": "row / 8"
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "layers": [
+            {
+              "note": "The sound in printed dots",
+              "draw": "dots",
+              "count": "cols * 7",
+              "x": "(across + (row % 2) * 0.5) * cell / w",
+              "y": "1 - row * cell * 0.86 / h",
+              "size": "cell * clamp(play * band(across / cols) * 1.2 + 0.2 - row / 7, 0, 1)",
+              "alpha": 0.8,
+              "color": "#ff9f1c"
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "A shadow that jumps on beats",
+              "draw": "bars",
+              "x": "(6 * (1 + 0.6 * play * beat)) / w",
+              "y": "(6 * (1 + 0.6 * play * beat)) / h",
+              "width": "1 + 0 / w",
+              "height": "1 + 0 / h",
+              "color": ["#ff2e4d", "#00a6e0"],
+              "shade": "play * (floor(since * 2) % 2)"
+            },
+            {
+              "draw": "picture"
+            },
+            {
+              "note": "A thick frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w - 2 : -2) / w",
+              "y": "(i == 2 ? h - 2 : -2) / h",
+              "width": "(i < 2 ? 4 : w + 4) / w",
+              "height": "(i < 2 ? h + 4 : 4) / h",
+              "color": "#111111"
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "A shadow that jumps on beats",
+              "draw": "bars",
+              "x": "(6 * (1 + 0.6 * play * beat)) / w",
+              "y": "(6 * (1 + 0.6 * play * beat)) / h",
+              "width": "1 + 0 / w",
+              "height": "1 + 0 / h",
+              "color": ["#ff2e4d", "#00a6e0"],
+              "shade": "play * (floor(since * 2) % 2)"
+            },
+            {
+              "draw": "picture"
+            },
+            {
+              "note": "A thick frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w - 2 : -2) / w",
+              "y": "(i == 2 ? h - 2 : -2) / h",
+              "width": "(i < 2 ? 4 : w + 4) / w",
+              "height": "(i < 2 ? h + 4 : 4) / h",
+              "color": "#111111"
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 8,
+          "layers": [
+            {
+              "note": "A thick frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w : -3) / w",
+              "y": "(i == 2 ? h : -3) / h",
+              "width": "(i < 2 ? 3 : w + 6) / w",
+              "height": "(i < 2 ? h + 6 : 3) / h",
+              "color": "#ff2e4d"
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "Lines of action that shoot out with the music",
+              "draw": "dots",
+              "when": "play",
+              "count": 116,
+              "x": "rimx(i / n) + outx(i / n) * 24 * edge",
+              "y": "rimy(i / n) + outy(i / n) * 24 * edge",
+              "x2": "rimx(i / n) + outx(i / n) * (24 + 32 * bang) * edge",
+              "y2": "rimy(i / n) + outy(i / n) * (24 + 32 * bang) * edge",
+              "size": "2 + 3 * rand(i, 2)",
+              "alpha": "play",
+              "color": "#111111"
+            },
+            {
+              "note": "A shadow that jumps on beats",
+              "draw": "bars",
+              "x": "(15 * (1 + 0.6 * play * beat)) / w",
+              "y": "(15 * (1 + 0.6 * play * beat)) / h",
+              "width": "1 + 0 / w",
+              "height": "1 + 0 / h",
+              "color": ["#ff2e4d", "#00a6e0"],
+              "shade": "play * (floor(since * 2) % 2)"
+            },
+            {
+              "draw": "picture"
+            },
+            {
+              "note": "A thick frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w - 3.5 : -3.5) / w",
+              "y": "(i == 2 ? h - 3.5 : -3.5) / h",
+              "width": "(i < 2 ? 7 : w + 7) / w",
+              "height": "(i < 2 ? h + 7 : 7) / h",
+              "color": "#111111"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

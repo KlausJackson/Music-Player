@@ -1,0 +1,590 @@
+import { Theme, Icon, Pressable, Button, IconButton, Chip, Switch, CheckMark, Slider, TextField, Scroll, Still } from "@slimui";
+import { Icons } from "icons.slint";
+import { View, Settings, Tile, Section } from "state.slint";
+import { SongList, CardGrid, TileGrid, BigTile, Cover } from "songs.slint";
+
+component Title inherits Text {
+    font-size: View.phone ? 28px : 36px;
+    font-weight: 700;
+    color: Theme.text;
+    overflow: elide;
+    accessible-role: text;
+}
+
+component Heading inherits Text {
+    font-size: 20px;
+    font-weight: 700;
+    color: Theme.text;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+component Body inherits Text {
+    font-size: Theme.font;
+    color: Theme.dim;
+    wrap: word-wrap;
+}
+
+component Link inherits Pressable {
+    in property <string> text;
+    label: text;
+    height: 32px;
+    min-width: t.min-width;
+    horizontal-stretch: 0;
+    t := Text {
+        text: root.text;
+        font-size: Theme.font;
+        font-weight: 600;
+        color: root.hover ? Theme.text : Theme.dim;
+        vertical-alignment: center;
+        min-width: self.preferred-width;
+    }
+}
+
+component Empty {
+    in property <string> title;
+    in property <string> text;
+    in property <string> action;
+    callback acted();
+    VerticalLayout {
+        padding: 48px;
+        spacing: 12px;
+        alignment: start;
+        Text { text: root.title; font-size: 20px; font-weight: 700; color: Theme.text; horizontal-alignment: center; wrap: word-wrap; }
+        Body { text: root.text; horizontal-alignment: center; }
+        if root.action != "": HorizontalLayout {
+            alignment: center;
+            Button { text: root.action; primary: true; clicked => { root.acted(); } }
+        }
+    }
+}
+
+/// Shown wherever the library has no songs at all.
+component NoMusic {
+    VerticalLayout {
+        if View.library == "denied": Empty {
+            title: "Music access is off";
+            text: "Allow access to music and audio so the app can find your songs. If you don't get asked again, turn it on in the system's app settings.";
+            action: "Allow access";
+            acted => { View.scan(); }
+        }
+        if View.library == "scanning": Empty { title: "Looking for music…"; text: View.scanned + " files checked"; }
+        if View.library == "empty": Empty {
+            title: "No music yet";
+            text: View.phone-device ? "Copy songs into the Music or Download folder on this device, then scan."
+                : "Choose the folder where you keep your songs. Subfolders are included, and your files are never changed.";
+            action: View.phone-device ? "Scan now" : "Choose music folder";
+            acted => { if (View.phone-device) { View.scan(); } else { View.add-folder(); } }
+        }
+    }
+}
+
+component HomeSection {
+    in property <Section> section;
+    in property <length> view-top;
+    in property <length> view-height;
+    VerticalLayout {
+        alignment: start;
+        spacing: 8px;
+        HorizontalLayout {
+            height: 32px;
+            Heading { text: root.section.name; horizontal-stretch: 1; vertical-alignment: center; }
+            if root.section.total > root.section.songs.length: Link {
+                text: "View all " + root.section.total;
+                clicked => { View.go("section/" + root.section.id); }
+            }
+        }
+        SongList {
+            songs: root.section.songs;
+            list: root.section.id;
+            compact: true;
+            view-top: root.view-top;
+            view-height: root.view-height;
+        }
+    }
+}
+
+/// Two columns when there is room: sections alternate between them.
+component Sections inherits HorizontalLayout {
+    in property <[Section]> sections;
+    in property <length> view-top;
+    in property <length> view-height;
+    private property <int> columns: self.width > 800px && sections.length > 1 ? 2 : 1;
+    spacing: 40px;
+    for column in root.columns: VerticalLayout {
+        alignment: start;
+        horizontal-stretch: 1;
+        preferred-width: 0px;
+        for s[i] in root.sections: VerticalLayout {
+            // Not spacing, which would also count the sections of the other column.
+            padding-bottom: mod(i, root.columns) == column ? 32px : 0px;
+            if mod(i, root.columns) == column: HomeSection {
+                section: s;
+                view-top: root.view-top;
+                view-height: root.view-height;
+            }
+        }
+    }
+}
+
+component Home {
+    in property <length> view-top;
+    in property <length> view-height;
+    private property <bool> editing;
+    VerticalLayout {
+        spacing: 24px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 8px;
+            Title { text: "Home"; horizontal-stretch: 1; }
+            if View.library == "ok": VerticalLayout {
+                alignment: center;
+                Button { text: View.phone ? "Shuffle" : "Shuffle all"; icon: Icons.get("shuffle"); primary: true; clicked => { View.shuffle-all(); } }
+            }
+            if View.library == "ok": VerticalLayout {
+                alignment: center;
+                Button { text: root.editing ? "Done" : "Customize"; clicked => { root.editing = !root.editing; } }
+            }
+        }
+        if View.library != "ok": NoMusic { }
+        if View.library == "ok" && root.editing: VerticalLayout {
+            Body { text: "Choose what Home shows, and in which order."; }
+            for s[i] in View.home: Rectangle {
+                height: 52px;
+                Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+                HorizontalLayout {
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        Pressable {
+                            height: 44px;
+                            label: s.name;
+                            accessible-role: checkbox;
+                            accessible-checked: s.on;
+                            clicked => { View.home-toggle(i); }
+                            HorizontalLayout {
+                                spacing: 14px;
+                                VerticalLayout { alignment: center; CheckMark { on: s.on; } }
+                                Text { text: s.name; font-size: Theme.font; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: 1; }
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        IconButton { icon: Icons.get("up"); label: "Move " + s.name + " up"; enabled: i > 0; clicked => { View.home-move(i, -1); } }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        IconButton { icon: Icons.get("down"); label: "Move " + s.name + " down"; enabled: i < View.home.length - 1; clicked => { View.home-move(i, 1); } }
+                    }
+                }
+            }
+        }
+        if View.library == "ok" && !root.editing: VerticalLayout {
+            spacing: 32px;
+            if View.home-above.length > 0: Sections { sections: View.home-above; view-top: root.view-top; view-height: root.view-height; }
+            if View.home-playlists.length > 0: VerticalLayout {
+                spacing: 8px;
+                HorizontalLayout {
+                    Heading { text: "Playlists"; horizontal-stretch: 1; }
+                    Link { text: "View all"; clicked => { View.go("playlists"); } }
+                }
+                Flickable {
+                    height: 200px;
+                    content-width: View.home-playlists.length * 164px;
+                    for t[i] in View.home-playlists: BigTile { tile: t; x: i * 164px; y: 0px; width: 148px; }
+                }
+            }
+            if View.home-below.length > 0: Sections { sections: View.home-below; view-top: root.view-top; view-height: root.view-height; }
+        }
+    }
+}
+
+component Library {
+    in property <length> view-top;
+    in property <length> view-height;
+    private property <string> one: View.tab;
+    VerticalLayout {
+        alignment: start;
+        spacing: 16px;
+        Flickable {
+            height: 40px;
+            content-width: tabs.preferred-width;
+            tabs := HorizontalLayout {
+                x: 0px;
+                width: self.preferred-width;
+                spacing: 24px;
+                for t in [{ id: "songs", name: "Songs" }, { id: "artist", name: "Artists" }, { id: "genre", name: "Genres" }, { id: "tag", name: "Tags" }]: Pressable {
+                    label: t.name;
+                    min-width: name.preferred-width;
+                    accessible-role: tab;
+                    accessible-item-selected: View.tab == t.id;
+                    clicked => { View.go("library/" + t.id); }
+                    name := Text {
+                        text: t.name;
+                        font-size: View.phone ? 20px : 30px;
+                        font-weight: 700;
+                        color: View.tab == t.id ? Theme.text : Theme.dim.with-alpha(parent.hover ? 1 : 0.75);
+                    }
+                }
+            }
+        }
+        if View.library != "ok": NoMusic { }
+        if View.library == "ok" && View.tab == "songs": HorizontalLayout {
+            spacing: View.phone ? 8px : 10px;
+            Button { text: "Play"; side: View.phone ? 10px : 16px; icon: Icons.get("play"); primary: true; clicked => { View.play-all(); } }
+            Button { text: "Shuffle"; side: View.phone ? 10px : 16px; icon: Icons.get("shuffle"); clicked => { View.shuffle-all(); } }
+            Text { text: View.phone ? "" : View.detail; min-width: 0px; font-size: Theme.font; color: Theme.dim; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+            Button {
+                text: View.sort;
+                side: View.phone ? 10px : 16px;
+                shrinks: true;
+                icon: Icons.get("sort");
+                clicked => { View.sort-menu(self.absolute-position.x + self.width, self.absolute-position.y + self.height + 4px); }
+            }
+        }
+        if View.library == "ok" && View.tab == "songs": SongList {
+            songs: View.songs;
+            show-album: root.width > 760px;
+            view-top: root.view-top;
+            view-height: root.view-height;
+        }
+        if View.library == "ok" && View.tab != "songs": HorizontalLayout {
+            Text { text: View.detail; font-size: Theme.font; color: Theme.dim; vertical-alignment: center; horizontal-stretch: 1; }
+            Button { text: "New " + root.one; icon: Icons.get("plus"); clicked => { View.create(); } }
+        }
+        if View.library == "ok" && View.tab != "songs" && View.tiles.length > 0: CardGrid {
+            tiles: View.tiles;
+            view-top: root.view-top;
+            view-height: root.view-height;
+        }
+        if View.library == "ok" && View.tab != "songs" && View.tiles.length == 0: Empty {
+            title: "No " + root.one + "s yet";
+            text: root.one == "tag" ? "Tags group songs any way you like: a mood, a trip, a workout." : "Create one here, or set it in a song's details.";
+        }
+    }
+}
+
+component Playlists {
+    in property <length> view-top;
+    in property <length> view-height;
+    VerticalLayout {
+        alignment: start;
+        spacing: 24px;
+        HorizontalLayout {
+            spacing: 8px;
+            Title { text: "Playlists"; horizontal-stretch: 1; }
+            VerticalLayout { alignment: center; Button { text: "Import"; icon: Icons.get("import"); clicked => { View.import-playlist(); } } }
+            VerticalLayout { alignment: center; Button { text: View.phone ? "New" : "New playlist"; icon: Icons.get("plus"); primary: true; clicked => { View.create(); } } }
+        }
+        if View.tiles.length > 0: TileGrid {
+            tiles: View.tiles;
+            view-top: root.view-top;
+            view-height: root.view-height;
+        }
+        if View.tiles.length == 0: Empty {
+            title: "No playlists yet";
+            text: "Create one here, import an M3U file, or use “Add to playlist” in any song's menu.";
+        }
+    }
+}
+
+component Search {
+    in property <length> view-top;
+    in property <length> view-height;
+    VerticalLayout {
+        alignment: start;
+        spacing: 16px;
+        Title { text: "Search"; }
+        TextField {
+            height: 48px;
+            text: View.query;
+            placeholder: "Song, artist, album, genre or tag";
+            autofocus: !View.phone-device;
+            edited(t) => { View.query = t; View.search(t); }
+        }
+        if View.hits.length > 0: CardGrid {
+            tiles: View.hits;
+            view-top: root.view-top;
+            view-height: root.view-height;
+        }
+        SongList {
+            songs: View.songs;
+            show-album: root.width > 760px;
+            view-top: root.view-top;
+            view-height: root.view-height;
+        }
+        if View.empty-title != "": Empty { title: View.empty-title; text: View.empty-text; }
+    }
+}
+
+/// One artist, genre, tag, playlist or Home section.
+component Actions inherits HorizontalLayout {
+    spacing: 8px;
+    alignment: start;
+    Button { text: "Play"; icon: Icons.get("play"); primary: true; enabled: View.songs.length > 0; clicked => { View.play-all(); } }
+    Button { text: "Shuffle"; icon: Icons.get("shuffle"); enabled: View.songs.length > 0; clicked => { View.shuffle-all(); } }
+    if View.page != "section": Button { text: View.phone ? "Add" : "Add songs"; icon: Icons.get("plus"); clicked => { View.add-songs(); } }
+    if View.can-menu: IconButton {
+        icon: Icons.get("more");
+        label: "More for " + View.title;
+        clicked => { View.page-menu(self.absolute-position.x + self.width, self.absolute-position.y + self.height + 4px); }
+    }
+}
+
+component Collection {
+    in property <length> view-top;
+    in property <length> view-height;
+    private property <bool> tall: root.width < 560px;
+    VerticalLayout {
+        alignment: start;
+        spacing: root.tall ? 20px : 28px;
+        HorizontalLayout {
+            alignment: start;
+            Pressable {
+                label: "Back";
+                height: 32px;
+                width: 80px;
+                clicked => { View.back(); }
+                HorizontalLayout {
+                    spacing: 6px;
+                    VerticalLayout { alignment: center; Icon { icon: Icons.get("back"); size: 16px; tint: Theme.dim; } }
+                    Text { text: "Back"; font-size: Theme.font; font-weight: 600; color: Theme.dim; vertical-alignment: center; }
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: root.tall ? 20px : 36px;
+            VerticalLayout {
+                alignment: center;
+                Cover {
+                    // `PAGE_COVER` in ui.rs must match.
+                    width: View.phone ? 120px : 200px;
+                    height: self.width;
+                    source: View.cover;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                spacing: 10px;
+                Title { text: View.title; wrap: word-wrap; max-height: 90px; }
+                Text { text: View.detail; font-size: root.tall ? 16px : 18px; color: Theme.dim; overflow: elide; }
+                if !root.tall: Rectangle { height: 8px; }
+                if !root.tall: Actions { }
+            }
+        }
+        if root.tall: Actions { }
+        if View.songs.length > 0: SongList {
+            songs: View.songs;
+            movable: View.can-reorder;
+            show-album: root.width > 760px;
+            view-top: root.view-top;
+            view-height: root.view-height;
+            scroll-by(d) => { root.scroll-by(d); }
+        }
+        if View.songs.length == 0: Empty { title: View.empty-title; text: View.empty-text; }
+    }
+    callback scroll-by(d: length);
+}
+
+
+component Line inherits Rectangle {
+    in property <string> text;
+    in property <string> note;
+    in property <bool> on;
+    callback toggled(on: bool);
+    VerticalLayout {
+        HorizontalLayout {
+            min-height: 56px;
+            spacing: 14px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Text { text: root.text; min-width: 0px; wrap: word-wrap; font-size: Theme.font; color: Theme.text; }
+                if root.note != "": Body { text: root.note; font-size: Theme.small; }
+            }
+            VerticalLayout { alignment: center; Switch { on: root.on; label: root.text; clicked => { root.toggled(!root.on); } } }
+        }
+        Rectangle { height: 1px; background: Theme.line; }
+    }
+}
+
+component Chips {
+    // Wraps by itself, because a layout would put everything on one line.
+    in property <[string]> items;
+    in property <string> current;
+    callback picked(item: string);
+    callback picked-at(index: int);
+    private property <int> cols: max(2, floor((self.width + 8px) / 140px));
+    height: ceil(items.length / cols) * 44px;
+    for item[i] in root.items: Chip {
+        x: mod(i, root.cols) * (root.width + 8px) / root.cols;
+        y: floor(i / root.cols) * 44px;
+        width: (root.width + 8px) / root.cols - 8px;
+        text: item;
+        on: item == root.current;
+        clicked => { root.picked(item); root.picked-at(i); }
+    }
+}
+
+component GeneralSettings {
+    VerticalLayout {
+        alignment: start;
+        spacing: 12px;
+        Heading { text: "Music folders"; }
+        for dir[i] in Settings.folders: Rectangle {
+            height: 52px;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+            HorizontalLayout {
+                spacing: 14px;
+                VerticalLayout { alignment: center; Icon { icon: Icons.get("folder"); } }
+                Text { text: dir; font-size: Theme.font; color: Theme.text; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                VerticalLayout {
+                    alignment: center;
+                    IconButton { icon: Icons.get("close"); icon-size: 16px; label: "Remove " + dir; clicked => { Settings.remove-folder(i); } }
+                }
+            }
+        }
+        if Settings.folders.length == 0: Body { text: "No folders yet."; }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            Button { text: "Add folder"; icon: Icons.get("plus"); clicked => { View.add-folder(); } }
+            Button {
+                text: View.scanning ? "Scanning… " + (View.scanned > 0 ? View.scanned : "") : "Scan now";
+                icon: Icons.get("refresh");
+                enabled: !View.scanning;
+                clicked => { View.scan(); }
+            }
+        }
+
+        Rectangle { height: 16px; }
+        Heading { text: "Playback"; }
+        Line {
+            text: "Even out loudness";
+            note: "Uses ReplayGain values stored in your files. Files without them play unchanged.";
+            on: Settings.replay-gain;
+            toggled(on) => { Settings.set-replay-gain(on); }
+        }
+        if !View.phone-device: Line {
+            text: "Keep playing when the window is closed";
+            note: "The app stays in the system tray while music plays.";
+            on: Settings.keep-playing;
+            toggled(on) => { Settings.set-keep-playing(on); }
+        }
+
+        Rectangle { height: 16px; }
+        Heading { text: "Appearance"; }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            for name[i] in ["System", "Light", "Dark"]: Chip { text: name; on: Settings.theme == i; clicked => { Settings.set-theme(i); } }
+        }
+        if Theme.forced != 0: Body { text: Theme.forced == 2 ? "The theme below is always dark." : "The theme below is always light."; font-size: Theme.small; }
+
+        Rectangle { height: 16px; }
+        Heading { text: "Theme"; }
+        Body { text: "A theme is a JSON file with colours, the window's background and effects that follow the music."; font-size: Theme.small; }
+        if Settings.themes.length > 1: Chips {
+            items: Settings.themes;
+            current: Settings.themes[Settings.theme-now];
+            picked-at(i) => { Settings.use-theme(i); }
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            Button { text: "Import theme"; icon: Icons.get("plus"); clicked => { Settings.import-theme(); } }
+            if Settings.theme-now > 0: Button { text: "Save a copy"; clicked => { Settings.export-theme(); } }
+            if Settings.theme-now > 0: Button { text: "Remove"; clicked => { Settings.remove-theme(); } }
+        }
+    }
+}
+
+component EqualizerSettings {
+    VerticalLayout {
+        alignment: start;
+        spacing: 12px;
+        Heading { text: "Equalizer"; }
+        Line { text: "Use equalizer"; on: Settings.eq-on; toggled(on) => { Settings.set-eq-on(on); } }
+        Chips { items: Settings.presets; current: Settings.preset; picked(p) => { Settings.set-preset(p); } }
+        Still { Rectangle {
+            height: 380px;
+            border-radius: Theme.radius;
+            background: Theme.raised;
+            opacity: Settings.eq-on ? 1 : 0.5;
+            HorizontalLayout {
+                padding: 16px;
+                for band[i] in ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]: VerticalLayout {
+                    spacing: 10px;
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    Text { text: (Settings.eq[i] > 0 ? "+" : "") + Settings.eq[i]; font-size: Theme.font; color: Theme.text; horizontal-alignment: center; }
+                    // As wide as its column, so that a finger hits it.
+                    Slider {
+                        vertical-stretch: 1;
+                        vertical: true;
+                        minimum: -12;
+                        maximum: 12;
+                        origin: 0;
+                        step: 1;
+                        value: Settings.eq[i];
+                        label: band + " hertz, decibels";
+                        changed(v) => { Settings.set-band(i, v); }
+                        reset => { Settings.set-band(i, 0); }
+                    }
+                    Text { text: band; font-size: Theme.font; color: Theme.dim; horizontal-alignment: center; }
+                }
+            }
+        } }
+    }
+}
+
+/// Side by side when there is room, so that a wide window isn't left half empty.
+component SettingsPage {
+    private property <bool> wide: self.width > 860px;
+    VerticalLayout {
+        alignment: start;
+        spacing: 24px;
+        Title { text: "Settings"; }
+        if root.wide: HorizontalLayout {
+            spacing: 48px;
+            GeneralSettings { horizontal-stretch: 1; preferred-width: 0px; }
+            EqualizerSettings { horizontal-stretch: 1; preferred-width: 0px; }
+        }
+        if !root.wide: GeneralSettings { }
+        if !root.wide: EqualizerSettings { }
+    }
+}
+
+export component Pages {
+    in property <length> safe-top;
+    private property <length> side: View.phone ? 16px : 28px;
+    private property <length> visible-top: self.absolute-position.y;
+    private property <length> inner: self.width - 2 * side;
+    private property <int> visit: View.visit;
+    changed visit => { scroll.to-top(); }
+
+    scroll := Scroll {
+        width: 100%;
+        height: 100%;
+        still: View.page == "settings";
+        content-height: page.preferred-height + 24px + root.safe-top + root.side;
+        page := VerticalLayout {
+            x: root.side;
+            y: root.safe-top + (View.phone ? 16px : 28px);
+            width: root.inner;
+            height: self.preferred-height;
+            if View.page == "home": Home { view-top: root.visible-top; view-height: root.height; }
+            if View.page == "library": Library { view-top: root.visible-top; view-height: root.height; }
+            if View.page == "search": Search { view-top: root.visible-top; view-height: root.height; }
+            if View.page == "playlists": Playlists { view-top: root.visible-top; view-height: root.height; }
+            if View.page == "settings": SettingsPage { }
+            if View.page == "section" || View.page == "group" || View.page == "playlist": Collection {
+                view-top: root.visible-top;
+                view-height: root.height;
+                scroll-by(d) => { scroll.by(d); }
+            }
+        }
+    }
+}

@@ -1,0 +1,200 @@
+import { MenuEntry } from "@slimui";
+
+export struct Song {
+    title: string,
+    artist: string,
+    album: string,
+    plays: string,
+    time: string,
+    favorite: bool,
+    current: bool,
+    cover: image,
+}
+
+/// A playlist, artist, genre or tag.
+export struct Tile { id: string, kind: string, name: string, detail: string, pinned: bool, cover: image }
+
+export struct Section { id: string, name: string, on: bool, total: int, songs: [Song] }
+export struct Choice { title: string, artist: string, on: bool }
+
+export global Player {
+    in property <bool> has-song;
+    in property <string> title;
+    in property <string> artist;
+    in property <image> cover;
+    in property <image> big-cover;
+    in property <bool> favorite;
+    in property <bool> playing;
+    in property <float> position;
+    in property <float> duration;
+    in property <float> volume: 1;
+    in property <float> speed: 1;
+    in property <bool> shuffle;
+    /// 0 off, 1 all, 2 one.
+    in property <int> repeat;
+
+    callback toggle();
+    callback next();
+    callback previous();
+    callback seek(to: float);
+    callback set-volume(to: float);
+    callback mute();
+    callback set-speed(to: float);
+    callback toggle-shuffle();
+    callback cycle-repeat();
+    callback toggle-favorite();
+    callback menu(x: length, y: length);
+    callback open-artist();
+    callback toggle-mini();
+    callback show-main();
+
+    pure public function clock(secs: float) -> string {
+        let t = max(0, floor(secs));
+        let h = floor(t / 3600);
+        let m = floor(mod(t, 3600) / 60);
+        let s = mod(t, 60);
+        (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + (s < 10 ? ":0" : ":") + s
+    }
+}
+
+export global View {
+    /// Narrow window. Set by the window itself.
+    in-out property <bool> phone;
+    /// Grows with the window. Set by the window itself, because a bar that asked for its own
+    /// width here would go around in circles.
+    in-out property <length> volume-width: 100px;
+    /// Running on a phone.
+    in property <bool> phone-device;
+    /// home, library, search, playlists, settings, section, group or playlist
+    in property <string> page: "home";
+    /// The main tab this page belongs to.
+    in property <string> section-tab: "home";
+    /// Changes whenever another page opens.
+    in property <int> visit;
+    in property <string> title;
+    in property <string> detail;
+    in property <image> cover;
+    /// Songs of the open page.
+    in property <[Song]> songs;
+    in property <bool> can-reorder;
+    in property <bool> can-menu;
+    in property <string> empty-title;
+    in property <string> empty-text;
+
+    in property <[Tile]> tiles;
+    /// songs, artist, genre or tag
+    in property <string> tab: "songs";
+    in property <string> sort;
+    in property <[Section]> home;
+    /// Sections that are switched on and have songs, above and below the playlists.
+    in property <[Section]> home-above;
+    in property <[Section]> home-below;
+    in property <[Tile]> home-playlists;
+
+    /// ok, empty, denied or scanning
+    in property <string> library: "ok";
+    in property <bool> scanning;
+    in property <int> scanned;
+
+    in-out property <string> query;
+    in property <[Tile]> hits;
+
+    in property <bool> now-open;
+    in property <bool> queue-open;
+    in property <[Song]> queue;
+    in property <string> queue-detail;
+
+    in property <bool> menu-open;
+    in property <[MenuEntry]> menu-entries;
+    in property <length> menu-x;
+    in property <length> menu-y;
+    in property <string> toast;
+
+    callback go(page: string);
+    callback back();
+    callback open-tile(kind: string, id: string);
+    callback tile-menu(kind: string, id: string, x: length, y: length);
+    /// `list` is page, queue or the id of a Home section.
+    callback song-open(list: string, index: int);
+    callback song-menu(list: string, index: int, x: length, y: length);
+    callback song-favorite(list: string, index: int);
+    callback song-move(list: string, from: int, to: int);
+    callback play-all();
+    callback shuffle-all();
+    callback page-menu(x: length, y: length);
+    callback sort-menu(x: length, y: length);
+    callback add-songs();
+    callback create();
+    callback import-playlist();
+    callback search(query: string);
+    callback open-now();
+    callback open-queue();
+    callback close-overlay();
+    callback clear-queue();
+    callback menu-picked(index: int);
+    callback menu-closed();
+    callback scan();
+    callback add-folder();
+    callback home-toggle(index: int);
+    callback home-move(index: int, by: int);
+}
+
+export global Ask {
+    /// Empty when closed, else prompt, confirm, playlist, pick or song.
+    in property <string> kind;
+    in property <string> title;
+    in property <string> text;
+    in property <string> action;
+    in-out property <string> value;
+    in property <[Tile]> playlists;
+    in property <[Choice]> choices;
+    in property <int> picked;
+
+    in property <image> cover;
+    in-out property <string> song-title;
+    in-out property <string> song-artist;
+    in-out property <string> song-album;
+    in property <string> facts;
+    in property <string> path;
+    in property <string> guess;
+    in property <[string]> genres;
+    in property <[string]> tags;
+    /// Suggestions for the field being typed in: artist, genre or tag.
+    in property <string> hint-for;
+    in property <[string]> hints;
+
+    callback closed();
+    callback done(value: string);
+    callback choose-playlist(id: string);
+    callback filter(query: string);
+    callback toggle(index: int);
+    callback use-guess();
+    callback hint(field: string, text: string);
+    callback add(field: string, text: string);
+    callback remove(field: string, index: int);
+}
+
+export global Settings {
+    in property <[string]> folders;
+    in property <bool> eq-on;
+    in property <[float]> eq;
+    in property <string> preset;
+    in property <[string]> presets;
+    in property <bool> replay-gain;
+    in property <bool> keep-playing;
+    in property <int> theme;
+    /// Imported theme files. The first entry stands for none.
+    in property <[string]> themes;
+    in property <int> theme-now;
+    callback remove-folder(index: int);
+    callback set-eq-on(on: bool);
+    callback set-band(index: int, value: float);
+    callback set-preset(name: string);
+    callback set-replay-gain(on: bool);
+    callback set-keep-playing(on: bool);
+    callback set-theme(mode: int);
+    callback use-theme(index: int);
+    callback import-theme();
+    callback export-theme();
+    callback remove-theme();
+}

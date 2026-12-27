@@ -1,0 +1,277 @@
+{
+  "name": "Aurora",
+  "window": {
+    "material": "mica-alt"
+  },
+  "sizes": {
+    "radius": 12,
+    "gap": 10
+  },
+  "colors": {
+    "light": {
+      "bg": "#eef5f4",
+      "raised": "#ffffff",
+      "hover": "#0f4a4a18",
+      "line": "#0f4a4a26",
+      "text": "#0f2326",
+      "dim": "#46605f",
+      "accent": "#0fa58c",
+      "accent-text": "#00705e",
+      "on-accent": "#ffffff",
+      "danger": "#b3261e",
+      "panel": "#ffffffa8",
+      "widget": "#f4fbf9e0",
+      "window": {
+        "angle": 180,
+        "stops": ["#d9ecfbe0", "#e4f7efe0", "#f3ecfae0"]
+      }
+    },
+    "dark": {
+      "bg": "#060d18",
+      "raised": "#0f1c2af8",
+      "hover": "#d6fff01c",
+      "line": "#bff5e626",
+      "text": "#ecfaf6",
+      "dim": "#a3c0c0",
+      "accent": "#3fe0b0",
+      "accent-text": "#74f2cc",
+      "on-accent": "#03110f",
+      "danger": "#ff8a93",
+      "panel": "#04101ab8",
+      "widget": "#071521e8",
+      "window": {
+        "angle": 180,
+        "stops": ["#050a1ae8", "#0a1c33e0", "#0d3038e0"]
+      }
+    }
+  },
+  "effects": {
+    "fps": 20,
+    "let": {
+      "glow": "(0.45 + 0.35 * play + 0.35 * play * bass)",
+      "edge": "1 / min(w, h)",
+      "flare": "max(0, 0.5 + 0.5 * noise(i / 5, t * 0.9)) * (0.35 + 0.65 * band(abs(i / n * 2 - 1)))",
+      "trip": "fract(t / 9)",
+      "from": "rand(floor(t / 9))"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "Stars",
+              "draw": "dots",
+              "count": 170,
+              "x": "rand(i, 1)",
+              "y": "0.7 * rand(i, 2)",
+              "size": "0.8 + 1.4 * rand(i, 3) ^ 4",
+              "alpha": "0.15 + 0.6 * rand(i, 4) ^ 2",
+              "color": "#ffffff"
+            },
+            {
+              "note": "Mountains",
+              "draw": "area",
+              "y": "1 - (150 + 60 * noise(p * 3, 11) + 15 * noise(p * 15, 13)) / h",
+              "to": 1,
+              "alpha": 0.35,
+              "color": "on-accent"
+            },
+            {
+              "draw": "area",
+              "y": "1 - (95 + 50 * noise(p * 5, 22) + 12.5 * noise(p * 25, 26)) / h",
+              "to": 1,
+              "alpha": 0.6,
+              "color": "on-accent"
+            }
+          ]
+        },
+        {
+          "area": [0, 0, 1, 0.62],
+          "layers": [
+            {
+              "note": "Curtain 1: a bright hem, and rays that reach up from it",
+              "draw": "area",
+              "y": "(0.4 + 0.17 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7))",
+              "to": "(0.4 + 0.17 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7)) - 0.34 * (0.7 + 0.8 * play * band(p))",
+              "fade": 0,
+              "alpha": "glow * 0.95 * (0.6 + 0.4 * noise(p * w / 14 + 31, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 3))",
+              "color": ["#3fe0b0", "#6bffa0", "#38e0c8"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 5)",
+              "add": true
+            },
+            {
+              "draw": "area",
+              "y": "(0.4 + 0.17 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7))",
+              "to": "(0.4 + 0.17 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7)) + 0.05",
+              "fade": 0,
+              "alpha": "glow * 0.95 * (0.6 + 0.4 * noise(p * w / 14 + 31, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 3))",
+              "color": ["#3fe0b0", "#6bffa0", "#38e0c8"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 5)",
+              "add": true
+            },
+            {
+              "note": "Curtain 2: a bright hem, and rays that reach up from it",
+              "draw": "area",
+              "y": "(0.27 + 0.15 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14))",
+              "to": "(0.27 + 0.15 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14)) - 0.27 * (0.7 + 0.8 * play * band(p))",
+              "fade": 0,
+              "alpha": "glow * 0.75 * (0.6 + 0.4 * noise(p * w / 14 + 62, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 6))",
+              "color": ["#5a8bff", "#b06bff", "#ff6bc6"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 10)",
+              "add": true
+            },
+            {
+              "draw": "area",
+              "y": "(0.27 + 0.15 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14))",
+              "to": "(0.27 + 0.15 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14)) + 0.05",
+              "fade": 0,
+              "alpha": "glow * 0.75 * (0.6 + 0.4 * noise(p * w / 14 + 62, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 6))",
+              "color": ["#5a8bff", "#b06bff", "#ff6bc6"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 10)",
+              "add": true
+            },
+            {
+              "note": "Now and then a shooting star",
+              "draw": "dots",
+              "when": "trip < 0.08",
+              "count": 1,
+              "x": "0.1 + 0.7 * from + trip * 3",
+              "y": "0.05 + 0.2 * from + trip * 1.2",
+              "x2": "0.1 + 0.7 * from + trip * 3 - 0.05",
+              "y2": "0.05 + 0.2 * from + trip * 1.2 - 0.02",
+              "size": 1.8,
+              "glow": 5,
+              "alpha": "1 - trip / 0.08",
+              "color": "#ffffff"
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "layers": [
+            {
+              "note": "Curtain 1: a bright hem, and rays that reach up from it",
+              "draw": "area",
+              "y": "(0.8 + 0.25 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7))",
+              "to": "(0.8 + 0.25 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7)) - 0.7 * (0.7 + 0.8 * play * band(p))",
+              "fade": 0,
+              "alpha": "glow * 0.5 * (0.6 + 0.4 * noise(p * w / 14 + 31, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 3))",
+              "color": ["#3fe0b0", "#38c8e8"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 5)",
+              "add": true
+            },
+            {
+              "draw": "area",
+              "y": "(0.8 + 0.25 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7))",
+              "to": "(0.8 + 0.25 * noise(p * 3.1 + t * 0.07, t * 0.07 + 7)) + 0.05",
+              "fade": 0,
+              "alpha": "glow * 0.5 * (0.6 + 0.4 * noise(p * w / 14 + 31, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 3))",
+              "color": ["#3fe0b0", "#38c8e8"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 5)",
+              "add": true
+            },
+            {
+              "note": "Curtain 2: a bright hem, and rays that reach up from it",
+              "draw": "area",
+              "y": "(0.6 + 0.25 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14))",
+              "to": "(0.6 + 0.25 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14)) - 0.6 * (0.7 + 0.8 * play * band(p))",
+              "fade": 0,
+              "alpha": "glow * 0.4 * (0.6 + 0.4 * noise(p * w / 14 + 62, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 6))",
+              "color": ["#a06bff", "#4aa8ff"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 10)",
+              "add": true
+            },
+            {
+              "draw": "area",
+              "y": "(0.6 + 0.25 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14))",
+              "to": "(0.6 + 0.25 * noise(p * 3.1 + t * 0.09, t * 0.07 + 14)) + 0.05",
+              "fade": 0,
+              "alpha": "glow * 0.4 * (0.6 + 0.4 * noise(p * w / 14 + 62, t * 0.5)) * (0.65 + 0.35 * noise(p * 5 - t * 0.15, 6))",
+              "color": ["#a06bff", "#4aa8ff"],
+              "shade": "0.5 + 0.5 * noise(p * 2 + t * 0.06, 10)",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 16,
+          "layers": [
+            {
+              "note": "Light that wanders around it",
+              "draw": "halo",
+              "size": "14 * (0.7 + 0.3 * max(bass, beat))",
+              "alpha": "0.2 + 0.6 * play * (0.6 + 0.4 * noise(p * 6, t * 0.6))",
+              "color": ["#3fe0b0", "#4aa8ff", "#a06bff", "#3fe0b0"],
+              "shade": "fract(p + t * 0.06)"
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 16,
+          "layers": [
+            {
+              "note": "Light that wanders around it",
+              "draw": "halo",
+              "size": "14 * (0.7 + 0.3 * max(bass, beat))",
+              "alpha": "0.2 + 0.6 * play * (0.6 + 0.4 * noise(p * 6, t * 0.6))",
+              "color": ["#3fe0b0", "#4aa8ff", "#a06bff", "#3fe0b0"],
+              "shade": "fract(p + t * 0.06)"
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 8,
+          "layers": [
+            {
+              "note": "Light that wanders around it",
+              "draw": "halo",
+              "size": "7 * (0.7 + 0.3 * max(bass, beat))",
+              "alpha": "0.2 + 0.6 * play * (0.6 + 0.4 * noise(p * 6, t * 0.6))",
+              "color": ["#3fe0b0", "#4aa8ff", "#a06bff", "#3fe0b0"],
+              "shade": "fract(p + t * 0.06)"
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "Light that wanders around it",
+              "draw": "halo",
+              "size": "26 * (0.7 + 0.3 * max(bass, beat))",
+              "alpha": "0.2 + 0.6 * play * (0.6 + 0.4 * noise(p * 6, t * 0.6))",
+              "color": ["#3fe0b0", "#4aa8ff", "#a06bff", "#3fe0b0"],
+              "shade": "fract(p + t * 0.06)"
+            },
+            {
+              "note": "A curtain of light around the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 260,
+              "x": "rimx(i / n) + outx(i / n) * 6 * edge",
+              "y": "rimy(i / n) + outy(i / n) * 6 * edge",
+              "x2": "rimx(i / n) + outx(i / n) * (6 + 48 * flare) * edge",
+              "y2": "rimy(i / n) + outy(i / n) * (6 + 48 * flare) * edge",
+              "size": 2,
+              "glow": 4,
+              "alpha": "play * (0.2 + 0.8 * flare)",
+              "color": ["#3fe0b0", "#4aa8ff", "#a06bff", "#3fe0b0"],
+              "shade": "fract(i / n + t * 0.05)",
+              "add": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

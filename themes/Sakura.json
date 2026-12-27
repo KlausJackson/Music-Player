@@ -1,0 +1,287 @@
+{
+  "name": "Sakura",
+  "mode": "light",
+  "font": ["Cambria", "Noto Serif", "Georgia"],
+  "window": {
+    "material": "solid"
+  },
+  "sizes": {
+    "radius": 18,
+    "gap": 12
+  },
+  "colors": {
+    "bg": "#fff4f5",
+    "raised": "#fffafaf8",
+    "hover": "#f9d5deee",
+    "line": "#b8506a2e",
+    "text": "#3f1d27",
+    "dim": "#7d5560",
+    "accent": "#e0607f",
+    "accent-text": "#b02a51",
+    "on-accent": "#ffffff",
+    "danger": "#b3261e",
+    "panel": "#fff6f7c8",
+    "widget": "#fff1f3",
+    "window": {
+      "angle": 180,
+      "stops": ["#fdf1ee", "#fde6eb", "#f8d3de"]
+    }
+  },
+  "effects": {
+    "fps": 20,
+    "let": {
+      "edge": "1 / min(w, h)",
+      "round_x": "sign(cos(p * tau)) * abs(cos(p * tau)) ^ 0.12",
+      "round_y": "sign(sin(p * tau)) * abs(sin(p * tau)) ^ 0.12",
+      "age": "fract(t * (0.05 + 0.05 * rand(i, 1)) + rand(i, 2))",
+      "turn": "floor(t * (0.05 + 0.05 * rand(i, 1)) + rand(i, 2))",
+      "tilt": "t * (1 + 2 * rand(i, 4)) + i",
+      "drop_x": "(1.25 * rand(i, turn, 3) - 0.25 * age + 0.03 * sin(t + i))",
+      "drop_y": "(1.05 * age - 0.02)",
+      "fly": "fract(t * 0.35 + rand(i, 7))",
+      "away": "rand(i, floor(t * 0.35 + rand(i, 7)), 8)",
+      "cone": "356 * max(0, 1 - abs(p - 0.36) * w / 520) ^ 1.35",
+      "many": "ceil(w / cell) + 1",
+      "cell": "max(52, w / 24)"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "The sun",
+              "draw": "dots",
+              "count": 1,
+              "x": 0.36,
+              "y": "1 - 330 / h",
+              "size": 150,
+              "alpha": 0.5,
+              "color": "#f48a93"
+            },
+            {
+              "note": "Mount Fuji",
+              "draw": "area",
+              "y": "1 - cone / h",
+              "to": 1,
+              "fade": 0.25,
+              "alpha": "cone > 0",
+              "color": "#d9a3bd"
+            },
+            {
+              "note": "Its snow",
+              "draw": "area",
+              "y": "1 - cone / h",
+              "to": "1 - min(cone, 272 + 16 * noise(p * w / 13, 2)) / h",
+              "fade": 0.9,
+              "alpha": "cone > 272",
+              "color": "#fffafa"
+            },
+            {
+              "note": "A cherry branch",
+              "draw": "line",
+              "count": 30,
+              "x": "(w + 12 - 470 * p) / w",
+              "y": "(-6 + 150 * p ^ 1.4 + 9 * noise(p * 6, 3)) / h",
+              "width": "9 - 7 * p",
+              "alpha": 0.8,
+              "color": "#7a4a45"
+            },
+            {
+              "note": "Its twigs",
+              "draw": "dots",
+              "count": 30,
+              "x": "(w + 12 - 470 * (0.12 + 0.88 * (i + 0.5) / 30)) / w",
+              "y": "(-6 + 150 * (0.12 + 0.88 * (i + 0.5) / 30) ^ 1.4 + 9 * noise((0.12 + 0.88 * (i + 0.5) / 30) * 6, 3)) / h",
+              "x2": "((w + 12 - 470 * (0.12 + 0.88 * (i + 0.5) / 30)) + 44 * (rand(i, 1) - 0.5)) / w",
+              "y2": "((-6 + 150 * (0.12 + 0.88 * (i + 0.5) / 30) ^ 1.4 + 9 * noise((0.12 + 0.88 * (i + 0.5) / 30) * 6, 3)) + 60 * (rand(i, 2) - 0.35)) / h",
+              "size": 2,
+              "alpha": 0.7,
+              "color": "#7a4a45"
+            },
+            {
+              "note": "Its blossoms",
+              "draw": "dots",
+              "count": 180,
+              "x": "(((w + 12 - 470 * (0.12 + 0.88 * (floor(i / 6) + 0.5) / 30)) + 44 * (rand(floor(i / 6), 1) - 0.5)) + (i % 6 < 5) * 6 * cos(i % 6 * tau / 5 + floor(i / 6))) / w",
+              "y": "(((-6 + 150 * (0.12 + 0.88 * (floor(i / 6) + 0.5) / 30) ^ 1.4 + 9 * noise((0.12 + 0.88 * (floor(i / 6) + 0.5) / 30) * 6, 3)) + 60 * (rand(floor(i / 6), 2) - 0.35)) + (i % 6 < 5) * 6 * sin(i % 6 * tau / 5 + floor(i / 6))) / h",
+              "size": "i % 6 < 5 ? 8 : 4",
+              "color": ["#fbc6d5", "#f7a8bf", "#e0607f"],
+              "shade": "i % 6 < 5 ? 0.6 * rand(floor(i / 6), 5) : 1"
+            }
+          ]
+        },
+        {
+          "area": [0, 0.68, 1, 0.32],
+          "layers": [
+            {
+              "note": "Waves of an old Japanese pattern, lifted by the sound",
+              "draw": "dots",
+              "count": "many * 48",
+              "x": "(((floor(i / 24) % many + (floor(i / 24) >= many) * 0.5) * cell) + (cell * 0.5 * (1 - 0.28 * floor(i % 24 / 8))) * cos(pi * (i % 8) / 8)) / w",
+              "y": "((h - 26 * (floor(i / 24) >= many) - 46 * play * band(floor(i / 24) % many / many)) - (cell * 0.5 * (1 - 0.28 * floor(i % 24 / 8))) * sin(pi * (i % 8) / 8)) / h",
+              "x2": "(((floor(i / 24) % many + (floor(i / 24) >= many) * 0.5) * cell) + (cell * 0.5 * (1 - 0.28 * floor(i % 24 / 8))) * cos(pi * ((i % 8) + 1) / 8)) / w",
+              "y2": "((h - 26 * (floor(i / 24) >= many) - 46 * play * band(floor(i / 24) % many / many)) - (cell * 0.5 * (1 - 0.28 * floor(i % 24 / 8))) * sin(pi * ((i % 8) + 1) / 8)) / h",
+              "size": 2,
+              "alpha": "0.35 + 0.25 * play",
+              "color": ["#e0607f", "#f7a8bf"],
+              "shade": "floor(i % 24 / 8) / 2"
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "note": "Falling petals that turn in the wind",
+              "draw": "dots",
+              "when": "play",
+              "count": 30,
+              "x": "drop_x - 2.6 * cos(tilt) / w",
+              "y": "drop_y - 2.6 * sin(tilt) * cos(tilt * 0.7) / h",
+              "x2": "drop_x + 2.6 * cos(tilt) / w",
+              "y2": "drop_y + 2.6 * sin(tilt) * cos(tilt * 0.7) / h",
+              "size": "5 + 3 * rand(i, 6)",
+              "alpha": "play * 0.9 * min(1, 8 * (1 - age))",
+              "color": ["#fbbccd", "#f7a8bf", "#ee86a4"],
+              "shade": "rand(i, 5)"
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "layers": [
+            {
+              "note": "Falling petals that turn in the wind",
+              "draw": "dots",
+              "when": "play",
+              "count": 12,
+              "x": "drop_x - 2.6 * cos(tilt) / w",
+              "y": "drop_y - 2.6 * sin(tilt) * cos(tilt * 0.7) / h",
+              "x2": "drop_x + 2.6 * cos(tilt) / w",
+              "y2": "drop_y + 2.6 * sin(tilt) * cos(tilt * 0.7) / h",
+              "size": "5 + 3 * rand(i, 6)",
+              "alpha": "play * 0.9 * min(1, 8 * (1 - age))",
+              "color": ["#fbbccd", "#f7a8bf", "#ee86a4"],
+              "shade": "rand(i, 5)"
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "A brush stroke that breathes with the music",
+              "draw": "line",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + 6 * edge) * round_x",
+              "y": "0.5 + (0.5 + 6 * edge) * round_y",
+              "width": "4 * (0.35 + 0.65 * abs(sin(p * pi + t * 0.4))) * (1 + 0.6 * play * max(bass, beat))",
+              "alpha": 0.85,
+              "color": ["#e0607f", "#f7a8bf", "#e0607f"]
+            },
+            {
+              "note": "Petals blown off the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 9,
+              "x": "rimx(away) + outx(away) * 14 * fly * edge + 3 * sin(t * 3 + i) * edge",
+              "y": "rimy(away) + outy(away) * 14 * fly * edge + 5.6 * fly ^ 2 * edge",
+              "x2": "rimx(away) + outx(away) * 14 * fly * edge + (3 * sin(t * 3 + i) + 3 * cos(tilt)) * edge",
+              "y2": "rimy(away) + outy(away) * 14 * fly * edge + (5.6 * fly ^ 2 + 3 * sin(tilt)) * edge",
+              "size": 5.5,
+              "alpha": "play * (1 - fly) * (0.4 + 0.6 * max(mid, beat))",
+              "color": ["#fbbccd", "#f7a8bf", "#ee86a4"],
+              "shade": "rand(i, 5)"
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "A brush stroke that breathes with the music",
+              "draw": "line",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + 6 * edge) * round_x",
+              "y": "0.5 + (0.5 + 6 * edge) * round_y",
+              "width": "4 * (0.35 + 0.65 * abs(sin(p * pi + t * 0.4))) * (1 + 0.6 * play * max(bass, beat))",
+              "alpha": 0.85,
+              "color": ["#e0607f", "#f7a8bf", "#e0607f"]
+            },
+            {
+              "note": "Petals blown off the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 9,
+              "x": "rimx(away) + outx(away) * 14 * fly * edge + 3 * sin(t * 3 + i) * edge",
+              "y": "rimy(away) + outy(away) * 14 * fly * edge + 5.6 * fly ^ 2 * edge",
+              "x2": "rimx(away) + outx(away) * 14 * fly * edge + (3 * sin(t * 3 + i) + 3 * cos(tilt)) * edge",
+              "y2": "rimy(away) + outy(away) * 14 * fly * edge + (5.6 * fly ^ 2 + 3 * sin(tilt)) * edge",
+              "size": 5.5,
+              "alpha": "play * (1 - fly) * (0.4 + 0.6 * max(mid, beat))",
+              "color": ["#fbbccd", "#f7a8bf", "#ee86a4"],
+              "shade": "rand(i, 5)"
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 8,
+          "layers": [
+            {
+              "note": "A brush stroke that breathes with the music",
+              "draw": "line",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + 4 * edge) * round_x",
+              "y": "0.5 + (0.5 + 4 * edge) * round_y",
+              "width": "3 * (0.35 + 0.65 * abs(sin(p * pi + t * 0.4))) * (1 + 0.6 * play * max(bass, beat))",
+              "alpha": 0.85,
+              "color": ["#e0607f", "#f7a8bf", "#e0607f"]
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "A brush stroke that breathes with the music",
+              "draw": "line",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + 14 * edge) * round_x",
+              "y": "0.5 + (0.5 + 14 * edge) * round_y",
+              "width": "8 * (0.35 + 0.65 * abs(sin(p * pi + t * 0.4))) * (1 + 0.6 * play * max(bass, beat))",
+              "alpha": 0.85,
+              "color": ["#e0607f", "#f7a8bf", "#e0607f"]
+            },
+            {
+              "note": "Petals blown off the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 34,
+              "x": "rimx(away) + outx(away) * 46 * fly * edge + 3 * sin(t * 3 + i) * edge",
+              "y": "rimy(away) + outy(away) * 46 * fly * edge + 18.4 * fly ^ 2 * edge",
+              "x2": "rimx(away) + outx(away) * 46 * fly * edge + (3 * sin(t * 3 + i) + 3 * cos(tilt)) * edge",
+              "y2": "rimy(away) + outy(away) * 46 * fly * edge + (18.4 * fly ^ 2 + 3 * sin(tilt)) * edge",
+              "size": 5.5,
+              "alpha": "play * (1 - fly) * (0.4 + 0.6 * max(mid, beat))",
+              "color": ["#fbbccd", "#f7a8bf", "#ee86a4"],
+              "shade": "rand(i, 5)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

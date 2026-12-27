@@ -1,0 +1,442 @@
+{
+  "name": "Cyber Grid",
+  "mode": "dark",
+  "font": ["Cascadia Mono", "Roboto Mono", "Consolas", "Droid Sans Mono", "Menlo", "DejaVu Sans Mono"],
+  "window": {
+    "material": "solid"
+  },
+  "sizes": {
+    "font": 15,
+    "small": 13,
+    "radius": 1,
+    "gap": 12
+  },
+  "colors": {
+    "bg": "#0a0b0f",
+    "raised": "#10141af8",
+    "hover": "#00f5ff1c",
+    "line": "#00f5ff40",
+    "text": "#f2f6f7",
+    "dim": "#9aa9ad",
+    "accent": "#00f5ff",
+    "accent-text": "#00f5ff",
+    "on-accent": "#041012",
+    "danger": "#f0544a",
+    "window": "#0a0b0f",
+    "panel": "#0b0e12c8",
+    "widget": "#0a0c10"
+  },
+  "effects": {
+    "fps": 24,
+    "let": {
+      "start": "play * exp(-since * 2.2)",
+      "hit": "play * max(0, beat - 0.6) * 2.5 * (rand(floor(t * 2), 3) > 0.6)",
+      "glitch": "min(1, start + hit * 0.5)",
+      "tick": "floor(t * 16)",
+      "slip": "glitch * 0.3 * (rand(floor(p * 12), tick) > 1 - 0.5 * glitch) * (rand(floor(p * 12), tick, 5) - 0.5)",
+      "opens": "0.15 + 1.1 * rand(i, 8)",
+      "falls": "i < 12",
+      "flat": "i < 4",
+      "right": "i % 2",
+      "low": "floor(i / 2) % 2",
+      "tall14": "14 * band(floor(i / 14) * 34 / w)",
+      "tall6": "6 * band(floor(i / 6) * 16 / w)",
+      "run": "t * (0.25 + 0.3 * rand(i, 1)) + rand(i, 2)",
+      "age": "fract(run)",
+      "turn": "floor(run)",
+      "lane": "floor(rand(i, turn, 3) * w / 68) * 68 / w",
+      "street": "floor((0.5 + 0.5 * rand(i, turn, 3)) * h / 68) * 68 / h",
+      "edge": "1 / min(w, h)",
+      "loud": "band(abs(fract(i / n + 0.125) * 2 - 1))",
+      "reach": "(28 + 25 * loud)"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "Green light in one corner, blue-green in the other",
+              "draw": "dots",
+              "count": 1,
+              "x": 0.03,
+              "y": 0,
+              "size": 0.01,
+              "glow": 460,
+              "alpha": 0.17,
+              "color": "#00ff9c"
+            },
+            {
+              "draw": "dots",
+              "count": 1,
+              "x": 0.75,
+              "y": 0,
+              "size": 0.01,
+              "glow": 500,
+              "alpha": 0.26,
+              "color": "#00b4d8"
+            },
+            {
+              "note": "The grid",
+              "draw": "bars",
+              "count": "ceil(w / 68)",
+              "x": "i * 68 / w",
+              "y": 0,
+              "width": "1 / w",
+              "height": 1,
+              "alpha": 0.085,
+              "color": "#00f5d4"
+            },
+            {
+              "draw": "bars",
+              "count": "ceil(h / 68)",
+              "x": 0,
+              "y": "i * 68 / h",
+              "width": 1,
+              "height": "1 / h",
+              "alpha": 0.085,
+              "color": "#00f5d4"
+            }
+          ]
+        },
+        {
+          "area": [0, 0.5, 1, 0.5],
+          "layers": [
+            {
+              "note": "The sound as blocks that fill up the grid. The top one of each column is the brightest",
+              "draw": "bars",
+              "count": "ceil(w / 34) * 14",
+              "when": "play",
+              "x": "(floor(i / 14) * 34 + 2) / w",
+              "y": "1 - (i % 14 + 1) * 17 / h",
+              "width": "31 / w",
+              "height": "14 / h",
+              "alpha": "play * (i % 14 < tall14) * (i % 14 + 1 >= tall14 ? 0.55 : 0.13)",
+              "color": ["#00f5ff", "#00ffc0", "#1eff5a"],
+              "shade": "(i % 14) / 11.2"
+            },
+            {
+              "note": "Signals that run down and along the lines of the grid",
+              "draw": "dots",
+              "when": "play",
+              "count": 17,
+              "x": "falls ? lane : 1.1 * age",
+              "y": "falls ? 0.5 + 0.6 * age : street",
+              "x2": "falls ? lane : 1.1 * age - 60 / w",
+              "y2": "falls ? 0.5 + 0.6 * age - 46 / h : street",
+              "size": 2,
+              "glow": 5,
+              "alpha": "play * (0.35 + 0.65 * level) * min(1, age * 5)",
+              "color": ["#1eff5a", "#00f5ff", "#3b82f6", "#ff00e6"],
+              "shade": "falls ? (rand(i, turn, 4) > 0.35) / 3 : (1 + floor(3 * rand(i, turn, 4))) / 3",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "The grid",
+              "draw": "bars",
+              "count": "ceil(w / 24)",
+              "x": "i * 24 / w",
+              "y": 0,
+              "width": "1 / w",
+              "height": 1,
+              "alpha": 0.085,
+              "color": "#00f5d4"
+            },
+            {
+              "draw": "bars",
+              "count": "ceil(h / 24)",
+              "x": 0,
+              "y": "i * 24 / h",
+              "width": 1,
+              "height": "1 / h",
+              "alpha": 0.085,
+              "color": "#00f5d4"
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "note": "The sound as blocks that fill up the grid. The top one of each column is the brightest",
+              "draw": "bars",
+              "count": "ceil(w / 16) * 6",
+              "when": "play",
+              "x": "(floor(i / 6) * 16 + 2) / w",
+              "y": "1 - (i % 6 + 1) * 8 / h",
+              "width": "13 / w",
+              "height": "5 / h",
+              "alpha": "play * (i % 6 < tall6) * (i % 6 + 1 >= tall6 ? 0.5 : 0.14)",
+              "color": ["#00f5ff", "#00ffc0", "#1eff5a"],
+              "shade": "(i % 6) / 4.8"
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 12,
+          "layers": [
+            {
+              "note": "Colours slip apart when a song starts, and on some beats",
+              "draw": "picture",
+              "when": "glitch > 0.04",
+              "red": "slip - 0.05 * glitch",
+              "green": "slip + 0.05 * glitch",
+              "blue": "slip",
+              "light": "1 + 0.3 * glitch"
+            },
+            {
+              "note": "A new song is decoded block by block",
+              "draw": "bars",
+              "when": "play * (since < 1.5)",
+              "count": 49,
+              "x": "(i % 7) / n ^ 0.5",
+              "y": "floor(i / n ^ 0.5) / n ^ 0.5",
+              "width": "1 / n ^ 0.5",
+              "height": "1 / n ^ 0.5",
+              "alpha": "play * (since < opens ? 0.94 : max(0, 1 - (since - opens) * 7))",
+              "color": ["#0a0b0f", "#00f5ff"],
+              "shade": "since >= opens"
+            },
+            {
+              "note": "A scanner passes over the picture",
+              "draw": "bars",
+              "when": "play",
+              "count": 10,
+              "x": 0,
+              "width": 1,
+              "y": "fract(t * 0.22) * 1.15 - i * 1.5 / h",
+              "height": "1.5 / h",
+              "alpha": "play * (fract(t * 0.22) * 1.15 - i * 1.5 / h < 1) * 0.5 * (1 - p) ^ 2",
+              "color": "#00f5ff",
+              "add": true
+            },
+            {
+              "note": "A thin frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 5 : -5) / w",
+              "y": "(i == 2 ? h + 5 : -5) / h",
+              "width": "(i < 2 ? 1 : w + 10) / w",
+              "height": "(i < 2 ? h + 10 : 1) / h",
+              "alpha": 0.22,
+              "color": "#00f5ff"
+            },
+            {
+              "note": "Corners that jump outwards on a beat",
+              "draw": "bars",
+              "count": 8,
+              "x": "(right ? w + (5 + 3 * play * beat) - (flat ? 13 : 2) : -(5 + 3 * play * beat)) / w",
+              "y": "(low ? h + (5 + 3 * play * beat) - (flat ? 2 : 13) : -(5 + 3 * play * beat)) / h",
+              "width": "(flat ? 13 : 2) / w",
+              "height": "(flat ? 2 : 13) / h",
+              "alpha": "0.75 + 0.25 * play * beat",
+              "color": "#00f5ff"
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 12,
+          "layers": [
+            {
+              "note": "Colours slip apart when a song starts, and on some beats",
+              "draw": "picture",
+              "when": "glitch > 0.04",
+              "red": "slip - 0.05 * glitch",
+              "green": "slip + 0.05 * glitch",
+              "blue": "slip",
+              "light": "1 + 0.3 * glitch"
+            },
+            {
+              "note": "A new song is decoded block by block",
+              "draw": "bars",
+              "when": "play * (since < 1.5)",
+              "count": 64,
+              "x": "(i % 8) / n ^ 0.5",
+              "y": "floor(i / n ^ 0.5) / n ^ 0.5",
+              "width": "1 / n ^ 0.5",
+              "height": "1 / n ^ 0.5",
+              "alpha": "play * (since < opens ? 0.94 : max(0, 1 - (since - opens) * 7))",
+              "color": ["#0a0b0f", "#00f5ff"],
+              "shade": "since >= opens"
+            },
+            {
+              "note": "A scanner passes over the picture",
+              "draw": "bars",
+              "when": "play",
+              "count": 10,
+              "x": 0,
+              "width": 1,
+              "y": "fract(t * 0.22) * 1.15 - i * 1.5 / h",
+              "height": "1.5 / h",
+              "alpha": "play * (fract(t * 0.22) * 1.15 - i * 1.5 / h < 1) * 0.5 * (1 - p) ^ 2",
+              "color": "#00f5ff",
+              "add": true
+            },
+            {
+              "note": "A thin frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 5 : -5) / w",
+              "y": "(i == 2 ? h + 5 : -5) / h",
+              "width": "(i < 2 ? 1 : w + 10) / w",
+              "height": "(i < 2 ? h + 10 : 1) / h",
+              "alpha": 0.22,
+              "color": "#00f5ff"
+            },
+            {
+              "note": "Corners that jump outwards on a beat",
+              "draw": "bars",
+              "count": 8,
+              "x": "(right ? w + (5 + 3 * play * beat) - (flat ? 14 : 2) : -(5 + 3 * play * beat)) / w",
+              "y": "(low ? h + (5 + 3 * play * beat) - (flat ? 2 : 14) : -(5 + 3 * play * beat)) / h",
+              "width": "(flat ? 14 : 2) / w",
+              "height": "(flat ? 2 : 14) / h",
+              "alpha": "0.75 + 0.25 * play * beat",
+              "color": "#00f5ff"
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 7,
+          "layers": [
+            {
+              "note": "Colours slip apart when a song starts, and on some beats",
+              "draw": "picture",
+              "when": "glitch > 0.04",
+              "red": "slip - 0.05 * glitch",
+              "green": "slip + 0.05 * glitch",
+              "blue": "slip",
+              "light": "1 + 0.3 * glitch"
+            },
+            {
+              "note": "A scanner passes over the picture",
+              "draw": "bars",
+              "when": "play",
+              "count": 10,
+              "x": 0,
+              "width": 1,
+              "y": "fract(t * 0.22) * 1.15 - i * 1.5 / h",
+              "height": "1.5 / h",
+              "alpha": "play * (fract(t * 0.22) * 1.15 - i * 1.5 / h < 1) * 0.5 * (1 - p) ^ 2",
+              "color": "#00f5ff",
+              "add": true
+            },
+            {
+              "note": "A thin frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 3 : -3) / w",
+              "y": "(i == 2 ? h + 3 : -3) / h",
+              "width": "(i < 2 ? 1 : w + 6) / w",
+              "height": "(i < 2 ? h + 6 : 1) / h",
+              "alpha": 0.22,
+              "color": "#00f5ff"
+            },
+            {
+              "note": "Corners that jump outwards on a beat",
+              "draw": "bars",
+              "count": 8,
+              "x": "(right ? w + (3 + 2 * play * beat) - (flat ? 10 : 2) : -(3 + 2 * play * beat)) / w",
+              "y": "(low ? h + (3 + 2 * play * beat) - (flat ? 2 : 10) : -(3 + 2 * play * beat)) / h",
+              "width": "(flat ? 10 : 2) / w",
+              "height": "(flat ? 2 : 10) / h",
+              "alpha": "0.75 + 0.25 * play * beat",
+              "color": "#00f5ff"
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "Colours slip apart when a song starts, and on some beats",
+              "draw": "picture",
+              "when": "glitch > 0.04",
+              "red": "slip - 0.05 * glitch",
+              "green": "slip + 0.05 * glitch",
+              "blue": "slip",
+              "light": "1 + 0.3 * glitch"
+            },
+            {
+              "note": "A new song is decoded block by block",
+              "draw": "bars",
+              "when": "play * (since < 1.5)",
+              "count": 196,
+              "x": "(i % 14) / n ^ 0.5",
+              "y": "floor(i / n ^ 0.5) / n ^ 0.5",
+              "width": "1 / n ^ 0.5",
+              "height": "1 / n ^ 0.5",
+              "alpha": "play * (since < opens ? 0.94 : max(0, 1 - (since - opens) * 7))",
+              "color": ["#0a0b0f", "#00f5ff"],
+              "shade": "since >= opens"
+            },
+            {
+              "note": "A scanner passes over the picture",
+              "draw": "bars",
+              "when": "play",
+              "count": 10,
+              "x": 0,
+              "width": 1,
+              "y": "fract(t * 0.22) * 1.15 - i * 1.5 / h",
+              "height": "1.5 / h",
+              "alpha": "play * (fract(t * 0.22) * 1.15 - i * 1.5 / h < 1) * 0.5 * (1 - p) ^ 2",
+              "color": "#00f5ff",
+              "add": true
+            },
+            {
+              "note": "A ruler around the picture that measures the sound",
+              "draw": "dots",
+              "when": "play",
+              "count": 132,
+              "x": "rimx(i / n) + outx(i / n) * 26 * edge",
+              "y": "rimy(i / n) + outy(i / n) * 26 * edge",
+              "x2": "rimx(i / n) + outx(i / n) * reach * edge",
+              "y2": "rimy(i / n) + outy(i / n) * reach * edge",
+              "size": 2.4,
+              "glow": 3,
+              "alpha": "play * (0.35 + 0.65 * loud)",
+              "color": ["#3b82f6", "#00f5ff", "#1eff5a"],
+              "shade": "loud"
+            },
+            {
+              "note": "A thin frame",
+              "draw": "bars",
+              "count": 4,
+              "x": "(i == 1 ? w + 16 : -16) / w",
+              "y": "(i == 2 ? h + 16 : -16) / h",
+              "width": "(i < 2 ? 1 : w + 32) / w",
+              "height": "(i < 2 ? h + 32 : 1) / h",
+              "alpha": 0.22,
+              "color": "#00f5ff"
+            },
+            {
+              "note": "Corners that jump outwards on a beat",
+              "draw": "bars",
+              "count": 8,
+              "x": "(right ? w + (16 + 5 * play * beat) - (flat ? 30 : 3) : -(16 + 5 * play * beat)) / w",
+              "y": "(low ? h + (16 + 5 * play * beat) - (flat ? 3 : 30) : -(16 + 5 * play * beat)) / h",
+              "width": "(flat ? 30 : 3) / w",
+              "height": "(flat ? 3 : 30) / h",
+              "alpha": "0.75 + 0.25 * play * beat",
+              "color": "#00f5ff"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

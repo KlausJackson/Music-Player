@@ -1,0 +1,318 @@
+{
+  "name": "Deep Sea",
+  "mode": "dark",
+  "window": {
+    "material": "solid"
+  },
+  "sizes": {
+    "radius": 16,
+    "gap": 12
+  },
+  "colors": {
+    "bg": "#04121f",
+    "raised": "#0a2234f8",
+    "hover": "#8ff0ff1f",
+    "line": "#7fe3f52b",
+    "text": "#eafbff",
+    "dim": "#9cc3d1",
+    "accent": "#37f0d8",
+    "accent-text": "#6ff7e4",
+    "on-accent": "#02201f",
+    "danger": "#ff8f7a",
+    "panel": "#031523a8",
+    "widget": "#05202f",
+    "window": {
+      "angle": 180,
+      "stops": [
+        "#0d5573",
+        ["#07304c", 0.35],
+        ["#041a2d", 0.7],
+        "#020b16"
+      ]
+    }
+  },
+  "effects": {
+    "fps": 20,
+    "let": {
+      "edge": "1 / min(w, h)",
+      "round_x": "sign(cos(p * tau)) * abs(cos(p * tau)) ^ 0.12",
+      "round_y": "sign(sin(p * tau)) * abs(sin(p * tau)) ^ 0.12",
+      "age": "fract(t * (0.12 + 0.2 * rand(i, 1)) + rand(i, 4))",
+      "turn": "floor(t * (0.12 + 0.2 * rand(i, 1)) + rand(i, 4))",
+      "j": "floor(i / 72)",
+      "k": "i % 72",
+      "jx": "(0.24 + 0.27 * j + 0.03 * sin(t * 0.21 + j * 2)) * w",
+      "jy": "h * (0.62 + 0.09 * (j % 2) + 0.03 * sin(t * 0.33 + j * 1.9))",
+      "pump": "(1 + 0.12 * sin(t * 2.2 + j) + 0.2 * play * beat)",
+      "bell": "(36 - 6 * j)",
+      "arm": "floor((k - 22) / 10)",
+      "bit": "(k - 22) % 10",
+      "blade": "floor(i / 7)",
+      "knot": "i % 7",
+      "blades": "ceil(w / 22)",
+      "leaf": "(40 + 44 * rand(blade, 1) + 130 * play * band(blade / blades)) / 7",
+      "lean": "(4 + 10 * rand(blade, 2))"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "layers": [
+            {
+              "note": "Daylight from above",
+              "draw": "dots",
+              "count": 1,
+              "x": 0.62,
+              "y": -0.05,
+              "size": 0.01,
+              "glow": 480,
+              "alpha": 0.6,
+              "color": "#6fe3ff"
+            },
+            {
+              "note": "The sea floor",
+              "draw": "area",
+              "y": "1 - (46 + 16 * noise(p * 5, 4)) / h",
+              "to": 1,
+              "alpha": 0.55,
+              "color": "#010a12"
+            }
+          ]
+        },
+        {
+          "area": [0, 0, 1, 0.36],
+          "layers": [
+            {
+              "note": "Sunbeams",
+              "draw": "area",
+              "y": 0,
+              "to": "0.2 + 0.16 * noise(p * 7 + 3, t * 0.12)",
+              "fade": 0,
+              "alpha": "0.2 * max(0, noise(p * 13 + t * 0.12, t * 0.25)) * (1 + play * mid)",
+              "color": "#b8f4ff",
+              "add": true
+            }
+          ]
+        },
+        {
+          "area": [0, 0.44, 1, 0.56],
+          "layers": [
+            {
+              "note": "Seaweed. Every blade grows with its own part of the sound",
+              "draw": "dots",
+              "count": "blades * 7",
+              "x": "(blade * 22 + 11 + lean * (knot) / 3 * sin(t * 0.9 + blade * 0.4 - (knot) * 0.35)) / w",
+              "y": "1 - (knot) * leaf / h",
+              "x2": "(blade * 22 + 11 + lean * (knot + 1) / 3 * sin(t * 0.9 + blade * 0.4 - (knot + 1) * 0.35)) / w",
+              "y2": "1 - (knot + 1) * leaf / h",
+              "size": "7 - 0.75 * knot",
+              "alpha": "0.3 + 0.28 * play * band(blade / blades)",
+              "color": ["#0b6b6b", "#17a398", "#37f0d8"],
+              "shade": "knot / 6"
+            },
+            {
+              "note": "Jellyfish that swim to the beat: first the bell, then five arms",
+              "draw": "dots",
+              "count": 216,
+              "x": "(k < 22 ? jx + bell * pump * cos(pi * (k) / 22) : jx + bell * pump * 0.75 * (arm / 2 - 1) + (1 + 0.8 * (bit)) * sin(t * 1.8 - (bit) * 0.55 + arm + j)) / w",
+              "y": "(k < 22 ? jy - bell * (2 - pump) * 0.9 * sin(pi * (k) / 22) : jy + (bit) * bell * 0.24) / h",
+              "x2": "(k < 22 ? jx + bell * pump * cos(pi * (k + 1) / 22) : jx + bell * pump * 0.75 * (arm / 2 - 1) + (1 + 0.8 * (bit + 1)) * sin(t * 1.8 - (bit + 1) * 0.55 + arm + j)) / w",
+              "y2": "(k < 22 ? jy - bell * (2 - pump) * 0.9 * sin(pi * (k + 1) / 22) : jy + (bit + 1) * bell * 0.24) / h",
+              "size": "k < 22 ? 3 : 2",
+              "glow": "k < 22 ? 11 : 4",
+              "alpha": "(k < 22 ? 0.6 : 0.4 - 0.03 * bit) * (0.6 + 0.4 * play)",
+              "color": ["#59b8ff", "#c79bff", "#ff8f7a"],
+              "shade": "j / 2",
+              "add": true
+            },
+            {
+              "note": "Bubbles and glowing plankton",
+              "draw": "dots",
+              "when": "play",
+              "count": 34,
+              "x": "rand(i, turn, 2) + 6 * sin(t * 2 + i) / w",
+              "y": "1 - 0.56 * age",
+              "size": "1.5 + 5 * rand(i, 3) ^ 3",
+              "glow": 4,
+              "alpha": "play * (0.2 + 0.7 * level) * sin(pi * age)",
+              "color": ["#ffffff", "#37f0d8", "#59b8ff"],
+              "shade": "rand(i, 6)",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "layers": [
+            {
+              "note": "Seaweed",
+              "draw": "dots",
+              "count": "blades * 7",
+              "x": "(blade * 22 + 11 + lean * (knot) / 3 * sin(t * 0.9 + blade * 0.4 - (knot) * 0.35)) / w",
+              "y": "1 - (knot * 0.4) * leaf / h",
+              "x2": "(blade * 22 + 11 + lean * (knot + 1) / 3 * sin(t * 0.9 + blade * 0.4 - (knot + 1) * 0.35)) / w",
+              "y2": "1 - ((knot + 1) * 0.4) * leaf / h",
+              "size": "6 - 0.7 * knot",
+              "alpha": "0.35 + 0.25 * play",
+              "color": ["#0b6b6b", "#17a398", "#37f0d8"],
+              "shade": "knot / 6"
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "Rings of water around the picture",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + (6 + 1.5 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6 + 1.5 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_y",
+              "width": 2,
+              "glow": 6,
+              "alpha": "play * 0.8",
+              "color": ["#37f0d8", "#59b8ff", "#37f0d8"],
+              "add": true
+            },
+            {
+              "note": "Bubbles that leave the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 9,
+              "x": "rand(i, turn, 2) * 1.1 - 0.05 + 3 * edge * sin(t * 4 + i)",
+              "y": "1.05 - age * (1.05 + 14 * edge)",
+              "size": "5 * (0.4 + 0.6 * rand(i, 3))",
+              "glow": 3,
+              "alpha": "play * (0.25 + 0.75 * rand(i, turn, 5) * max(mid, beat)) * (1 - age) * min(1, age * 8)",
+              "color": ["#ffffff", "#37f0d8", "#59b8ff"],
+              "shade": "rand(i, 6)",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "Rings of water around the picture",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + (6 + 1.5 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6 + 1.5 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_y",
+              "width": 2,
+              "glow": 6,
+              "alpha": "play * 0.8",
+              "color": ["#37f0d8", "#59b8ff", "#37f0d8"],
+              "add": true
+            },
+            {
+              "note": "Bubbles that leave the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 9,
+              "x": "rand(i, turn, 2) * 1.1 - 0.05 + 3 * edge * sin(t * 4 + i)",
+              "y": "1.05 - age * (1.05 + 14 * edge)",
+              "size": "5 * (0.4 + 0.6 * rand(i, 3))",
+              "glow": 3,
+              "alpha": "play * (0.25 + 0.75 * rand(i, turn, 5) * max(mid, beat)) * (1 - age) * min(1, age * 8)",
+              "color": ["#ffffff", "#37f0d8", "#59b8ff"],
+              "shade": "rand(i, 6)",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 8,
+          "layers": [
+            {
+              "note": "Rings of water around the picture",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + (3 + 1 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (3 + 1 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_y",
+              "width": 2,
+              "glow": 6,
+              "alpha": "play * 0.8",
+              "color": ["#37f0d8", "#59b8ff", "#37f0d8"],
+              "add": true
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "Rings of water around the picture",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + (12 + 4 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (12 + 4 * sin(p * tau * 6 + t * 2) * max(0.3, bass)) * edge) * round_y",
+              "width": 2,
+              "glow": 6,
+              "alpha": "play * 0.9",
+              "color": ["#37f0d8", "#59b8ff", "#37f0d8"],
+              "add": true
+            },
+            {
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + (23 + 4 * sin(p * tau * 6 + t * 3) * max(0.3, bass)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (23 + 4 * sin(p * tau * 6 + t * 3) * max(0.3, bass)) * edge) * round_y",
+              "width": 2,
+              "glow": 6,
+              "alpha": "play * 0.5",
+              "color": ["#37f0d8", "#59b8ff", "#37f0d8"],
+              "add": true
+            },
+            {
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 120,
+              "x": "0.5 + (0.5 + (34 + 4 * sin(p * tau * 6 + t * 4) * max(0.3, bass)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (34 + 4 * sin(p * tau * 6 + t * 4) * max(0.3, bass)) * edge) * round_y",
+              "width": 2,
+              "glow": 6,
+              "alpha": "play * 0.25",
+              "color": ["#37f0d8", "#59b8ff", "#37f0d8"],
+              "add": true
+            },
+            {
+              "note": "Bubbles that leave the picture",
+              "draw": "dots",
+              "when": "play",
+              "count": 30,
+              "x": "rand(i, turn, 2) * 1.1 - 0.05 + 3 * edge * sin(t * 4 + i)",
+              "y": "1.05 - age * (1.05 + 45 * edge)",
+              "size": "11 * (0.4 + 0.6 * rand(i, 3))",
+              "glow": 3,
+              "alpha": "play * (0.25 + 0.75 * rand(i, turn, 5) * max(mid, beat)) * (1 - age) * min(1, age * 8)",
+              "color": ["#ffffff", "#37f0d8", "#59b8ff"],
+              "shade": "rand(i, 6)",
+              "add": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

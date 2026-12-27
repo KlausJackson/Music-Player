@@ -1,0 +1,221 @@
+import { Theme, Icon, Pressable, Button, IconButton, Chip, CheckMark, TextField, Scroll, Dialog } from "@slimui";
+import { Icons } from "icons.slint";
+import { Ask, View } from "state.slint";
+import { Cover } from "songs.slint";
+
+component Heading inherits Text {
+    font-size: 20px;
+    font-weight: 700;
+    color: Theme.text;
+    wrap: word-wrap;
+}
+
+component Label inherits Text {
+    font-size: Theme.font;
+    font-weight: 600;
+    color: Theme.text;
+}
+
+component Foot inherits HorizontalLayout {
+    in property <string> action;
+    in property <bool> ready: true;
+    in property <bool> danger;
+    in property <string> note;
+    callback act();
+    spacing: 8px;
+    Text { text: root.note; horizontal-stretch: 1; font-size: Theme.small; color: Theme.dim; vertical-alignment: center; wrap: word-wrap; min-width: 0px; }
+    Button { text: "Cancel"; clicked => { Ask.closed(); } }
+    Button { text: root.action; primary: !root.danger; danger: root.danger; enabled: root.ready; clicked => { root.act(); } }
+}
+
+component Hints inherits VerticalLayout {
+    in property <string> field;
+    callback picked(text: string);
+    if Ask.hint-for == root.field && Ask.hints.length > 0: Flickable {
+        height: 38px;
+        content-width: row.preferred-width;
+        row := HorizontalLayout {
+            x: 0px;
+            width: self.preferred-width;
+            spacing: 8px;
+            for h in Ask.hints: Chip { text: h; clicked => { root.picked(h); } }
+        }
+    }
+}
+
+/// Values as chips, with a field that suggests existing names.
+component Values inherits VerticalLayout {
+    in property <string> name;
+    in property <string> field;
+    in property <[string]> items;
+    spacing: 6px;
+    Label { text: root.name; }
+    if root.items.length > 0: Flickable {
+        height: 38px;
+        content-width: chips.preferred-width;
+        chips := HorizontalLayout {
+            x: 0px;
+            width: self.preferred-width;
+            spacing: 8px;
+            for item[i] in root.items: Chip { text: item; label: "Remove " + item; icon: Icons.get("close"); clicked => { Ask.remove(root.field, i); } }
+        }
+    }
+    entry := TextField {
+        placeholder: "Add…";
+        label: "Add to " + root.name;
+        edited(t) => { Ask.hint(root.field, t); }
+        accepted(t) => { Ask.add(root.field, t); self.text = ""; }
+    }
+    Hints { field: root.field; picked(t) => { Ask.add(root.field, t); entry.text = ""; } }
+}
+
+component Simple inherits VerticalLayout {
+    padding: 20px;
+    spacing: 16px;
+    Heading { text: Ask.title; }
+    if Ask.kind == "confirm": Text { text: Ask.text; wrap: word-wrap; font-size: Theme.font; color: Theme.dim; }
+    if Ask.kind != "confirm": TextField {
+        text <=> Ask.value;
+        label: Ask.title;
+        autofocus: true;
+        accepted(t) => { if (t != "") { Ask.done(t); } }
+    }
+    Foot {
+        action: Ask.action;
+        danger: Ask.kind == "confirm";
+        ready: Ask.kind == "confirm" || Ask.value != "";
+        act => { Ask.done(Ask.value); }
+    }
+}
+
+component AddToPlaylist inherits VerticalLayout {
+    padding: 20px;
+    spacing: 14px;
+    Heading { text: "Add to playlist"; }
+    if Ask.playlists.length > 0: Scroll {
+        height: min(6, Ask.playlists.length) * 46px;
+        content-height: Ask.playlists.length * 46px;
+        for p[i] in Ask.playlists: Pressable {
+            y: i * 46px;
+            height: 46px;
+            enabled: !p.pinned;
+            label: p.name;
+            clicked => { Ask.choose-playlist(p.id); }
+            Rectangle { background: parent.hover ? Theme.hover : transparent; border-radius: Theme.radius; }
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 16px;
+                spacing: 12px;
+                Text { text: p.name; horizontal-stretch: 1; font-size: Theme.font; color: Theme.text; vertical-alignment: center; overflow: elide; }
+                Text { text: p.detail; font-size: Theme.font; color: Theme.dim; vertical-alignment: center; }
+                // `pinned` means "already has these songs" in this list.
+                if p.pinned: VerticalLayout { alignment: center; Icon { icon: Icons.get("check"); size: 16px; } }
+            }
+        }
+    }
+    TextField {
+        text <=> Ask.value;
+        placeholder: "New playlist name";
+        accepted(t) => { if (t != "") { Ask.done(t); } }
+    }
+    Foot { action: "Create playlist"; ready: Ask.value != ""; act => { Ask.done(Ask.value); } }
+}
+
+component PickSongs inherits VerticalLayout {
+    padding: 20px;
+    spacing: 12px;
+    Heading { text: Ask.title; }
+    TextField { placeholder: "Search songs"; autofocus: !View.phone-device; edited(t) => { Ask.filter(t); } }
+    list := Scroll {
+        property <int> slots: min(Ask.choices.length, ceil(self.height / 48px) + 1);
+        property <int> first: max(0, min(Ask.choices.length - slots, floor(-self.top / 48px)));
+        vertical-stretch: 1;
+        min-height: 100px;
+        content-height: Ask.choices.length * 48px;
+        for slot in list.slots: Pressable {
+            property <int> index: list.first + slot;
+            property <{title: string, artist: string, on: bool}> song: Ask.choices[self.index];
+            y: self.index * 48px;
+            height: 48px;
+            label: self.song.title;
+            accessible-role: checkbox;
+            accessible-checked: self.song.on;
+            clicked => { Ask.toggle(self.index); }
+            Rectangle { background: parent.hover ? Theme.hover : transparent; border-radius: Theme.radius; }
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 16px;
+                spacing: 12px;
+                VerticalLayout { alignment: center; CheckMark { on: song.on; } }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: song.title; font-size: 18px; color: Theme.text; overflow: elide; }
+                    Text { text: song.artist; font-size: Theme.font; color: Theme.dim; overflow: elide; }
+                }
+            }
+        }
+        if Ask.choices.length == 0: Text { y: 24px; text: Ask.text; font-size: Theme.font; color: Theme.dim; }
+    }
+    Foot { action: "Add"; note: Ask.picked + (Ask.picked == 1 ? " song selected" : " songs selected"); ready: Ask.picked > 0; act => { Ask.done(""); } }
+}
+
+component SongDetails inherits VerticalLayout {
+    scroll := Scroll {
+        vertical-stretch: 1;
+        content-height: form.preferred-height;
+        form := VerticalLayout {
+            y: 0px;
+            width: scroll.width;
+            height: self.preferred-height;
+            padding: 20px;
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 16px;
+                Cover { width: 84px; height: 84px; source: Ask.cover; }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Heading { text: "Song details"; }
+                    Text { text: Ask.facts; font-size: Theme.font; color: Theme.dim; wrap: word-wrap; }
+                }
+            }
+            if Ask.guess != "": HorizontalLayout {
+                alignment: start;
+                Chip { text: Ask.guess; max-width: form.width - 40px; clicked => { Ask.use-guess(); } }
+            }
+            Label { text: "Title"; }
+            TextField { text <=> Ask.song-title; label: "Title"; }
+            Label { text: "Artist"; }
+            TextField { text <=> Ask.song-artist; label: "Artist"; placeholder: "Unknown artist"; edited(t) => { Ask.hint("artist", t); } }
+            Hints { field: "artist"; picked(t) => { Ask.song-artist = t; Ask.hint("", ""); } }
+            Label { text: "Album"; }
+            TextField { text <=> Ask.song-album; label: "Album"; }
+            Values { name: "Genres"; field: "genre"; items: Ask.genres; }
+            Values { name: "Tags"; field: "tag"; items: Ask.tags; }
+            Text { text: Ask.path; font-size: Theme.small; color: Theme.dim; wrap: char-wrap; }
+        }
+    }
+    Rectangle { height: 1px; background: Theme.line; }
+    Foot {
+        padding: 14px;
+        padding-left: 20px;
+        padding-right: 20px;
+        note: "Changes stay in this app. The file isn't modified.";
+        action: "Save";
+        ready: Ask.song-title != "";
+        act => { Ask.done(""); }
+    }
+}
+
+export component Dialogs inherits Dialog {
+    limit-width: Ask.kind == "pick" || Ask.kind == "song" ? 560px : 460px;
+    content-height: Ask.kind == "pick" || Ask.kind == "song" ? 760px : body.preferred-height;
+    closed => { Ask.closed(); }
+    body := VerticalLayout {
+        if Ask.kind == "prompt" || Ask.kind == "confirm": Simple { }
+        if Ask.kind == "playlist": AddToPlaylist { }
+        if Ask.kind == "pick": PickSongs { }
+        if Ask.kind == "song": SongDetails { }
+    }
+}

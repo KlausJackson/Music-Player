@@ -1,0 +1,335 @@
+{
+  "name": "Neon Mica",
+  "mode": "dark",
+  "window": {
+    "material": "mica"
+  },
+  "sizes": {
+    "radius": 20,
+    "gap": 12
+  },
+  "colors": {
+    "bg": "#1d0e14",
+    "raised": "#2c161ff8",
+    "hover": "#ffd9b822",
+    "line": "#ffb38a2e",
+    "text": "#fff4ec",
+    "dim": "#dcb9ab",
+    "accent": "#ff8a3d",
+    "accent-text": "#ffb27a",
+    "on-accent": "#2a0f04",
+    "danger": "#ff6b81",
+    "window": {
+      "angle": 180,
+      "stops": ["#1a0c1cc8", "#3a1226b0", "#5a2018b8"]
+    },
+    "panel": "#24101a98",
+    "widget": {
+      "angle": 100,
+      "stops": ["#4a1a1ec0", "#2a0f22b0"]
+    }
+  },
+  "effects": {
+    "fps": 24,
+    "let": {
+      "edge": "1 / min(w, h)",
+      "lit": "since > 1.1 ? 1 : rand(floor(t * 14)) < 0.25 + since * 0.6",
+      "big230": "min(230, w * 0.36) * (1 + 0.05 * play * max(bass, beat))",
+      "away230": "abs(p - 0.5) * w / big230",
+      "wave": "fract(t * 0.16 + floor(i / 45) / 3)",
+      "way": "i % 45 / 45 * pi",
+      "big34": "34 * (1 + 0.12 * play * max(bass, beat))",
+      "away34": "abs(p - 0.5) * w / big34",
+      "round_x": "sign(cos(p * tau)) * abs(cos(p * tau)) ^ 0.12",
+      "round_y": "sign(sin(p * tau)) * abs(sin(p * tau)) ^ 0.12"
+    },
+    "places": {
+      "window": [
+        {
+          "still": true,
+          "area": [0, 0.3, 1, 0.7],
+          "layers": [
+            {
+              "note": "The glow of the sun",
+              "draw": "dots",
+              "count": 1,
+              "x": 0.5,
+              "y": 1,
+              "size": 0.01,
+              "glow": "2 * 230",
+              "alpha": 0.55,
+              "color": "#ff8a3d"
+            }
+          ]
+        },
+        {
+          "area": [0, 0.45, 1, 0.55],
+          "layers": [
+            {
+              "note": "Rings that travel outwards",
+              "draw": "dots",
+              "when": "play",
+              "count": 135,
+              "x": "0.5 - cos(way) * (big230 + 260 * wave) / w",
+              "y": "1 - sin(way) * (big230 + 260 * wave) / h",
+              "x2": "0.5 - cos(way + pi / 45) * (big230 + 260 * wave) / w",
+              "y2": "1 - sin(way + pi / 45) * (big230 + 260 * wave) / h",
+              "size": 1.6,
+              "glow": 3,
+              "alpha": "play * (0.15 + 0.35 * level) * (1 - wave)",
+              "color": ["#ff4f9a", "#ff8a3d", "#ff4f9a"],
+              "shade": "way / pi"
+            },
+            {
+              "note": "The sun, which swells with the bass",
+              "draw": "area",
+              "y": "1 - sqrt(max(0, 1 - away230 ^ 2)) * big230 / h",
+              "to": 1,
+              "fade": 0.25,
+              "alpha": "(away230 < 1) * (0.22 + 0.16 * play)",
+              "color": ["#ff4f9a", "#ff5a5f", "#ff8a3d", "#ff5a5f", "#ff4f9a"],
+              "shade": "0.5 + 0.5 * (p - 0.5) * w / big230"
+            },
+            {
+              "note": "Its rays: low notes at the horizon, high ones at the top",
+              "draw": "dots",
+              "when": "play",
+              "count": 61,
+              "x": "0.5 - cos(p * pi) * (big230 + 10) / w",
+              "y": "1 - sin(p * pi) * (big230 + 10) / h",
+              "x2": "0.5 - cos(p * pi) * (big230 + 10 + 80 * band(1 - abs(p * 2 - 1))) / w",
+              "y2": "1 - sin(p * pi) * (big230 + 10 + 80 * band(1 - abs(p * 2 - 1))) / h",
+              "size": 4,
+              "glow": 5,
+              "alpha": "play * (0.2 + 0.45 * band(1 - abs(p * 2 - 1)))",
+              "color": ["#ff4f9a", "#ff8a3d", "#ffc857", "#ff8a3d", "#ff4f9a"]
+            },
+            {
+              "note": "Embers",
+              "draw": "dots",
+              "when": "play",
+              "count": 22,
+              "x": "rand(i, 1) + 0.03 * sin(t * 0.6 + i * 2)",
+              "y": "1 - 0.55 * fract(t * (0.02 + 0.03 * rand(i, 2)) + rand(i, 3))",
+              "size": "2 + 4 * rand(i, 4)",
+              "glow": 9,
+              "alpha": "play * (0.25 + 0.6 * mid) * sin(pi * fract(t * (0.02 + 0.03 * rand(i, 2)) + rand(i, 3)))",
+              "color": ["#ffc857", "#ff8a3d", "#ff4f9a"],
+              "shade": "rand(i, 5)",
+              "add": true
+            }
+          ]
+        }
+      ],
+      "widget-window": [
+        {
+          "layers": [
+            {
+              "note": "The sun, which swells with the bass",
+              "draw": "area",
+              "y": "1 - sqrt(max(0, 1 - away34 ^ 2)) * big34 / h",
+              "to": 1,
+              "fade": 0.25,
+              "alpha": "(away34 < 1) * (0.22 + 0.16 * play)",
+              "color": ["#ff4f9a", "#ff5a5f", "#ff8a3d", "#ff5a5f", "#ff4f9a"],
+              "shade": "0.5 + 0.5 * (p - 0.5) * w / big34"
+            },
+            {
+              "note": "Its rays: low notes at the horizon, high ones at the top",
+              "draw": "dots",
+              "when": "play",
+              "count": 61,
+              "x": "0.5 - cos(p * pi) * (big34 + 10) / w",
+              "y": "1 - sin(p * pi) * (big34 + 10) / h",
+              "x2": "0.5 - cos(p * pi) * (big34 + 10 + 40 * band(1 - abs(p * 2 - 1))) / w",
+              "y2": "1 - sin(p * pi) * (big34 + 10 + 40 * band(1 - abs(p * 2 - 1))) / h",
+              "size": 4,
+              "glow": 5,
+              "alpha": "play * (0.2 + 0.45 * band(1 - abs(p * 2 - 1)))",
+              "color": ["#ff4f9a", "#ff8a3d", "#ffc857", "#ff8a3d", "#ff4f9a"]
+            }
+          ]
+        }
+      ],
+      "cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "A ring that spreads from every beat",
+              "draw": "line",
+              "when": "play * beat > 0.03",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (6 + 12 * (1 - beat)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6 + 12 * (1 - beat)) * edge) * round_y",
+              "width": 2,
+              "glow": 4,
+              "alpha": "play * beat * 0.8",
+              "color": ["#ffc857", "#ff4f9a", "#ffc857"]
+            },
+            {
+              "note": "A neon tube that flickers on when a song starts",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (6) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6) * edge) * round_y",
+              "width": 4,
+              "glow": 8,
+              "alpha": "play * lit * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ff8a3d", "#ff5a5f", "#ff4f9a", "#ff5a5f", "#ff8a3d"]
+            },
+            {
+              "note": "The bright gas inside it",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (6) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6) * edge) * round_y",
+              "width": 1.4,
+              "alpha": "play * lit * 0.9",
+              "color": "#fff0dc"
+            }
+          ]
+        }
+      ],
+      "widget-cover": [
+        {
+          "margin": 20,
+          "layers": [
+            {
+              "note": "A ring that spreads from every beat",
+              "draw": "line",
+              "when": "play * beat > 0.03",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (6 + 12 * (1 - beat)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6 + 12 * (1 - beat)) * edge) * round_y",
+              "width": 2,
+              "glow": 4,
+              "alpha": "play * beat * 0.8",
+              "color": ["#ffc857", "#ff4f9a", "#ffc857"]
+            },
+            {
+              "note": "A neon tube that flickers on when a song starts",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (6) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6) * edge) * round_y",
+              "width": 4,
+              "glow": 8,
+              "alpha": "play * lit * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ff8a3d", "#ff5a5f", "#ff4f9a", "#ff5a5f", "#ff8a3d"]
+            },
+            {
+              "note": "The bright gas inside it",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (6) * edge) * round_x",
+              "y": "0.5 + (0.5 + (6) * edge) * round_y",
+              "width": 1.4,
+              "alpha": "play * lit * 0.9",
+              "color": "#fff0dc"
+            }
+          ]
+        }
+      ],
+      "row-cover": [
+        {
+          "margin": 8,
+          "layers": [
+            {
+              "note": "A neon tube that flickers on when a song starts",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (3) * edge) * round_x",
+              "y": "0.5 + (0.5 + (3) * edge) * round_y",
+              "width": 4,
+              "glow": 4,
+              "alpha": "play * lit * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ff8a3d", "#ff5a5f", "#ff4f9a", "#ff5a5f", "#ff8a3d"]
+            },
+            {
+              "note": "The bright gas inside it",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (3) * edge) * round_x",
+              "y": "0.5 + (0.5 + (3) * edge) * round_y",
+              "width": 1.4,
+              "alpha": "play * lit * 0.9",
+              "color": "#fff0dc"
+            }
+          ]
+        }
+      ],
+      "big-cover": [
+        {
+          "margin": 56,
+          "layers": [
+            {
+              "note": "A ring that spreads from every beat",
+              "draw": "line",
+              "when": "play * beat > 0.03",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (16 + 34 * (1 - beat)) * edge) * round_x",
+              "y": "0.5 + (0.5 + (16 + 34 * (1 - beat)) * edge) * round_y",
+              "width": 2,
+              "glow": 4,
+              "alpha": "play * beat * 0.8",
+              "color": ["#ffc857", "#ff4f9a", "#ffc857"]
+            },
+            {
+              "note": "A neon tube that flickers on when a song starts",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (14) * edge) * round_x",
+              "y": "0.5 + (0.5 + (14) * edge) * round_y",
+              "width": 4,
+              "glow": 14,
+              "alpha": "play * lit * (0.5 + 0.5 * max(bass, beat))",
+              "color": ["#ff8a3d", "#ff5a5f", "#ff4f9a", "#ff5a5f", "#ff8a3d"]
+            },
+            {
+              "note": "The bright gas inside it",
+              "draw": "line",
+              "when": "play",
+              "closed": true,
+              "count": 96,
+              "x": "0.5 + (0.5 + (14) * edge) * round_x",
+              "y": "0.5 + (0.5 + (14) * edge) * round_y",
+              "width": 1.4,
+              "alpha": "play * lit * 0.9",
+              "color": "#fff0dc"
+            },
+            {
+              "note": "Light bulbs, like around the sign of an old cinema",
+              "draw": "dots",
+              "count": 56,
+              "x": "0.5 + (rimx(i / n) - 0.5) * (1 + 64 * edge)",
+              "y": "0.5 + (rimy(i / n) - 0.5) * (1 + 64 * edge)",
+              "size": 5,
+              "glow": 9,
+              "alpha": "0.16 + play * lit * 0.84 * max(beat * 0.6, (i + floor(t * 5)) % 4 == 0)",
+              "color": ["#ffc857", "#ff8a3d"],
+              "shade": "i % 2"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

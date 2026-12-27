@@ -1,0 +1,336 @@
+import { Theme, Icon, Pressable, IconButton, Effects } from "@slimui";
+import { Icons } from "icons.slint";
+import { Song, Tile, View, Player } from "state.slint";
+
+export component Cover inherits Image {
+    image-fit: cover;
+    accessible-role: none;
+}
+
+component SongRow inherits Pressable {
+    in property <Song> song;
+    in property <int> index;
+    in property <string> list;
+    in property <bool> compact;
+    in property <bool> movable;
+    in property <bool> show-album;
+    in property <bool> lifted;
+    /// Pointer height inside the list while dragging.
+    out property <length> grip-y: self.y + grip.y + grip-touch.mouse-y;
+    callback grip-down();
+    callback grip-moved();
+    callback grip-up(done: bool);
+
+    height: 64px;
+    has-menu: true;
+    opacity: lifted ? 0.5 : 1;
+    label: song.title + ", " + song.artist;
+    accessible-role: list-item;
+    accessible-item-selected: song.current;
+    clicked => { View.song-open(root.list, root.index); }
+    menu(x, y) => { View.song-menu(root.list, root.index, x, y); }
+
+    Rectangle {
+        border-radius: Theme.radius;
+        background: root.hover ? Theme.hover : transparent;
+    }
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 4px;
+        spacing: root.width < 500px ? 10px : 12px;
+        if root.movable: Rectangle { width: 20px; }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 48px;
+                height: 48px;
+                Cover { width: 100%; height: 100%; source: root.song.cover; }
+                if root.song.current: Rectangle {
+                    background: #141414b0;
+                    Icon { icon: Icons.get(Player.playing ? "pause" : "play"); size: 18px; tint: Theme.custom ? Theme.accent : #ffb52e; }
+                }
+                if root.song.current: Effects { place: "row-cover"; picture: root.song.cover; }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 2;
+            min-width: 40px;
+            preferred-width: 0px;
+            Text {
+                text: root.song.title;
+                font-size: 18px;
+                font-weight: 500;
+                color: root.song.current ? Theme.accent-text : Theme.text;
+                overflow: elide;
+            }
+            Text { text: root.song.artist; font-size: Theme.font; color: Theme.dim; overflow: elide; }
+        }
+        if root.show-album: Text {
+            text: root.song.album;
+            horizontal-stretch: 1;
+            preferred-width: 0px;
+            min-width: 120px;
+            font-size: Theme.font;
+            color: Theme.dim;
+            overflow: elide;
+            vertical-alignment: center;
+        }
+        if root.song.plays != "": Text {
+            text: root.song.plays;
+            font-size: Theme.font;
+            color: Theme.dim;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+        }
+        Text {
+            text: root.song.time;
+            min-width: 48px;
+            font-size: Theme.font;
+            color: Theme.dim;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+        }
+        if !root.compact && root.width > 500px: VerticalLayout {
+            alignment: center;
+            IconButton {
+                icon: Icons.get(root.song.favorite ? "heartOn" : "heart");
+                icon-size: 18px;
+                on: root.song.favorite;
+                label: root.song.favorite ? "Remove from favorites" : "Add to favorites";
+                clicked => { View.song-favorite(root.list, root.index); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            more := IconButton {
+                icon: Icons.get("more");
+                icon-size: 18px;
+                label: "More for " + root.song.title;
+                clicked => {
+                    View.song-menu(root.list, root.index, self.absolute-position.x + self.width, self.absolute-position.y + self.height);
+                }
+            }
+        }
+    }
+    grip := Rectangle {
+        x: 0px;
+        width: root.movable ? 32px : 0px;
+        visible: root.movable;
+        Icon { x: 8px; icon: Icons.get("grip"); size: 16px; tint: Theme.dim; }
+        grip-touch := TouchArea {
+            enabled: root.movable;
+            mouse-cursor: grab;
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) { root.grip-down(); }
+                if (e.kind == PointerEventKind.up) { root.grip-up(true); }
+                if (e.kind == PointerEventKind.cancel) { root.grip-up(false); }
+            }
+            moved => { root.grip-moved(); }
+        }
+    }
+}
+
+global Slots {
+    /// The row that a slot shows. On a phone a slot keeps its row while that is on screen, so
+    /// scrolling by one row builds one row, not all. With a keyboard, slots have to stay in
+    /// order, because Tab follows them.
+    public pure function place(slot: int, first: int, slots: int) -> int {
+        return View.phone-device ? first + mod(slot + slots - mod(first, slots), slots) : first + slot;
+    }
+}
+
+/// Only as many rows as fit on screen exist; scrolling gives them other songs.
+export component SongList {
+    in property <[Song]> songs;
+    in property <string> list: "page";
+    in property <bool> compact;
+    in property <bool> movable;
+    in property <bool> show-album;
+    /// Top and height of the visible area, in window coordinates.
+    in property <length> view-top;
+    in property <length> view-height;
+    out property <bool> dragging: drag-from >= 0;
+    callback scroll-by(d: length);
+    private property <length> row-size: 64px;
+    private property <int> count: songs.length;
+    private property <int> slots: min(count, ceil(view-height / row-size) + 1);
+    // Scrolling moves this list on every frame, and Slint would rebuild every row each time if
+    // they depended on it directly. `first` is only written when it really changes.
+    private property <int> first;
+    private property <int> first-now: max(0, min(count - slots, floor((view-top - self.absolute-position.y) / row-size)));
+    private property <int> drag-from: -1;
+    private property <int> drag-to: -1;
+    changed first-now => { root.first = root.first-now; }
+    init => { root.first = root.first-now; }
+    height: count * row-size;
+    accessible-role: AccessibleRole.list;
+
+    for slot in root.slots: line := SongRow {
+        property <int> place: Slots.place(slot, root.first, root.slots);
+        changed place => { self.index = self.place; }
+        init => { self.index = self.place; }
+        song: root.songs[self.index];
+        y: self.index * root.row-size;
+        width: root.width;
+        list: root.list;
+        compact: root.compact;
+        movable: root.movable;
+        show-album: root.show-album;
+        lifted: root.drag-from == self.index;
+        grip-down => { root.drag-from = self.index; root.drag-to = self.index; }
+        grip-moved => {
+            if (root.drag-from >= 0) {
+                root.drag-to = max(0, min(root.count - 1, floor(self.grip-y / root.row-size)));
+                let at = self.absolute-position.y + self.grip-y - self.y;
+                if (at < root.view-top + 50px) { root.scroll-by(-14px); }
+                if (at > root.view-top + root.view-height - 50px) { root.scroll-by(14px); }
+            }
+        }
+        grip-up(done) => {
+            if (done && root.drag-from >= 0 && root.drag-to != root.drag-from) {
+                View.song-move(root.list, root.drag-from, root.drag-to);
+            }
+            root.drag-from = -1;
+        }
+    }
+    if root.drag-from >= 0 && root.drag-to != root.drag-from: Rectangle {
+        y: (root.drag-to + (root.drag-to > root.drag-from ? 1 : 0)) * root.row-size - 1px;
+        height: 2px;
+        background: Theme.accent;
+    }
+}
+
+/// Small rows for artists, genres, tags and search hits.
+component CardRow inherits Pressable {
+    in property <Tile> tile;
+    height: 72px;
+    has-menu: true;
+    label: tile.name + ", " + tile.detail;
+    clicked => { View.open-tile(root.tile.kind, root.tile.id); }
+    menu(x, y) => { View.tile-menu(root.tile.kind, root.tile.id, x, y); }
+    Rectangle {
+        border-radius: Theme.radius;
+        background: root.hover ? Theme.hover : transparent;
+    }
+    HorizontalLayout {
+        padding: 8px;
+        spacing: 14px;
+        Cover { width: 56px; source: root.tile.cover; }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: root.tile.name; font-size: Theme.font; font-weight: 700; color: Theme.text; overflow: elide; }
+            Text { text: root.tile.detail; font-size: Theme.font; color: Theme.dim; overflow: elide; }
+        }
+    }
+}
+
+export component CardGrid {
+    in property <[Tile]> tiles;
+    in property <length> view-top;
+    in property <length> view-height;
+    private property <int> cols: max(1, floor((self.width + 16px) / 286px));
+    private property <length> cell: (self.width + 16px) / cols;
+    private property <length> row-size: 76px;
+    private property <int> rows: ceil(tiles.length / cols);
+    private property <int> shown: min(rows, ceil(view-height / row-size) + 1);
+    // See SongList.
+    private property <int> first;
+    private property <int> first-now: max(0, min(rows - shown, floor((view-top - self.absolute-position.y) / row-size)));
+    changed first-now => { root.first = root.first-now; }
+    init => { root.first = root.first-now; }
+    height: rows * row-size;
+    for slot in root.shown * root.cols: Rectangle {
+        property <int> place: Slots.place(floor(slot / root.cols), root.first, root.shown) * root.cols + mod(slot, root.cols);
+        property <int> index;
+        changed place => { self.index = self.place; }
+        init => { self.index = self.place; }
+        x: mod(self.index, root.cols) * root.cell;
+        y: floor(self.index / root.cols) * root.row-size;
+        width: root.cell - 16px;
+        height: root.row-size;
+        if self.index < root.tiles.length: CardRow { tile: root.tiles[index]; width: 100%; y: 0px; }
+    }
+}
+
+/// A large cover with its name below.
+export component BigTile inherits Pressable {
+    in property <Tile> tile;
+    height: self.width + 52px;
+    has-menu: true;
+    label: tile.name + ", " + tile.detail;
+    clicked => { View.open-tile(root.tile.kind, root.tile.id); }
+    menu(x, y) => { View.tile-menu(root.tile.kind, root.tile.id, x, y); }
+    Cover {
+        y: 0px;
+        width: root.width;
+        height: root.width;
+        source: root.tile.cover;
+        opacity: root.hover ? 0.85 : 1;
+    }
+    HorizontalLayout {
+        y: root.width + 6px;
+        height: 42px;
+        spacing: 4px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                spacing: 6px;
+                if root.tile.pinned: VerticalLayout {
+                    alignment: center;
+                    Icon { icon: Icons.get("pin"); size: 14px; }
+                }
+                Text { text: root.tile.name; font-size: Theme.font; font-weight: 700; color: Theme.text; overflow: elide; horizontal-stretch: 1; }
+            }
+            Text { text: root.tile.detail; font-size: Theme.small; color: Theme.dim; overflow: elide; }
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                size: 32px;
+                icon-size: 16px;
+                icon: Icons.get("more");
+                label: "More for " + root.tile.name;
+                clicked => {
+                    View.tile-menu(root.tile.kind, root.tile.id, self.absolute-position.x + self.width, self.absolute-position.y + self.height);
+                }
+            }
+        }
+    }
+}
+
+/// Large covers for playlists.
+export component TileGrid {
+    in property <[Tile]> tiles;
+    in property <length> view-top;
+    in property <length> view-height;
+    /// Pictures are drawn without scaling, so tiles keep their size and the gaps grow.
+    /// `TILE_COVER` in ui.rs must match. A phone's GPU scales them, so there they fill the width.
+    private property <length> size: View.phone-device ? 140px : 160px;
+    private property <int> cols: max(2, floor((self.width + 20px) / (size + 20px)));
+    private property <length> tile: View.phone-device ? (self.width + 20px) / cols - 20px : min(size, (self.width - 20px) / 2);
+    private property <length> cell: cols > 1 ? (self.width - tile) / (cols - 1) : 0px;
+    private property <length> row-size: tile + 72px;
+    private property <int> rows: ceil(tiles.length / cols);
+    private property <int> shown: min(rows, ceil(view-height / row-size) + 1);
+    // See SongList.
+    private property <int> first;
+    private property <int> first-now: max(0, min(rows - shown, floor((view-top - self.absolute-position.y) / row-size)));
+    changed first-now => { root.first = root.first-now; }
+    init => { root.first = root.first-now; }
+    height: rows * row-size;
+    for slot in root.shown * root.cols: Rectangle {
+        property <int> place: Slots.place(floor(slot / root.cols), root.first, root.shown) * root.cols + mod(slot, root.cols);
+        property <int> index;
+        changed place => { self.index = self.place; }
+        init => { self.index = self.place; }
+        x: mod(self.index, root.cols) * root.cell;
+        y: floor(self.index / root.cols) * root.row-size;
+        width: root.tile;
+        height: root.row-size;
+        if self.index < root.tiles.length: BigTile { tile: root.tiles[index]; width: 100%; y: 0px; }
+    }
+}
