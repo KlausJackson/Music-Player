@@ -322,7 +322,7 @@ Once those exist, it takes a Mac with Xcode, because Apple's tools run nowhere e
 
 | Folder | |
 | --- | --- |
-| `../slimui/` | The interface layer that replaced the web view. It knows nothing about music, so other projects use it too. It lives in its own folder next to this one: see the README there |
+| slimui (Rust + Slint) | The interface layer that replaced the web view. |
 | `app/ui/` | The screens, in Slint's language |
 | `app/src/ui.rs` | Connects the screens to the player |
 | `app/src/core.rs` | The player without an interface: library, settings, session |
