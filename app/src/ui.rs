@@ -507,6 +507,15 @@ impl Ui {
         s.on_set_eq_on(set(|s, on| s.eq.enabled = on));
         s.on_set_replay_gain(set(|s, on| s.replay_gain = on));
         s.on_set_keep_playing(set(|s, on| s.keep_playing = on));
+        s.on_set_keep_mini(set(|s, on| s.keep_mini = on));
+        #[cfg(not(target_os = "android"))]
+        {
+            let f = self.on(|ui, on: bool| {
+                ui.report(crate::desktop::set_autostart(on));
+                ui.show_settings();
+            });
+            s.on_set_autostart(f);
+        }
         let f = self.on(|ui, (i, v): (i32, f32)| {
             ui.core.save_settings(|s| {
                 s.eq.enabled = true;
@@ -601,6 +610,9 @@ impl Ui {
         }
         to.set_replay_gain(s.replay_gain);
         to.set_keep_playing(s.keep_playing);
+        to.set_keep_mini(s.keep_mini);
+        #[cfg(not(target_os = "android"))]
+        to.set_autostart(crate::desktop::is_autostart());
         to.set_theme(theme_mode(&self.core));
         let themes = self.core.themes.list();
         to.set_theme_now(themes.iter().position(|n| *n == s.theme_file).map_or(0, |i| i as i32 + 1));

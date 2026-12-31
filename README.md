@@ -53,8 +53,13 @@ Deleting any of these never deletes a song or a file.
 | Esc | Close what is on top |
 | Tab, Enter, Menu key | Move around, open, show the menu |
 
-**Closing the window** while music plays keeps it playing; click the tray icon to open the window
-again. You can turn this off in Settings. When nothing plays, closing ends the app.
+**Closing the window** while music plays, or while the mini player is open, keeps the app running;
+click the tray icon to open the window again. Otherwise closing ends the app. Settings has a switch
+for each of the two; with both off, closing always ends it.
+
+**Starting with Windows** is a switch in Settings too. The app then waits in the system tray.
+
+The window opens in the middle of the screen the first time, and later where you left it.
 
 ## Themes
 

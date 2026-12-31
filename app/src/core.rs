@@ -28,7 +28,11 @@ pub struct Settings {
     pub theme_file: String,
     /// Home sections in display order.
     pub home: Vec<HomeSection>,
+    /// Stay in the tray after the window closes: while music plays, and while the mini player is open.
     pub keep_playing: bool,
+    pub keep_mini: bool,
+    /// Where the window was.
+    pub window: String,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -53,6 +57,8 @@ impl Default for Settings {
             theme_file: String::new(),
             home: home.map(|id| HomeSection { id: id.into(), on: true }).into(),
             keep_playing: true,
+            keep_mini: true,
+            window: String::new(),
         }
     }
 }

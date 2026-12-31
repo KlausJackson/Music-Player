@@ -468,10 +468,22 @@ component GeneralSettings {
             toggled(on) => { Settings.set-replay-gain(on); }
         }
         if !View.phone-device: Line {
-            text: "Keep playing when the window is closed";
-            note: "The app stays in the system tray while music plays.";
+            text: "Keep running while music plays";
+            note: "Closing the window leaves the app in the system tray.";
             on: Settings.keep-playing;
             toggled(on) => { Settings.set-keep-playing(on); }
+        }
+        if !View.phone-device: Line {
+            text: "Keep running while the mini player is open";
+            note: "Also when nothing plays. With both switched off, closing the window always quits.";
+            on: Settings.keep-mini;
+            toggled(on) => { Settings.set-keep-mini(on); }
+        }
+        if !View.phone-device: Line {
+            text: "Start with Windows";
+            note: "Starts in the system tray when you sign in.";
+            on: Settings.autostart;
+            toggled(on) => { Settings.set-autostart(on); }
         }
 
         Rectangle { height: 16px; }

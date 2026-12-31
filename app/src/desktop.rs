@@ -7,7 +7,7 @@ use crate::{
     gen,
 };
 use slint::{CloseRequestResponse, ComponentHandle, Timer};
-use slimui::{instance, memory, window};
+use slimui::{autostart, instance, memory, place, window};
 use souvlaki::{
     MediaControlEvent as Ev, MediaControls, MediaMetadata, MediaPlayback, MediaPosition,
     PlatformConfig, SeekDirection,
@@ -15,6 +15,12 @@ use souvlaki::{
 use std::{cell::RefCell, path::PathBuf, sync::Arc, time::Duration};
 
 const ID: &str = "com.musicplayer";
+/// The name in the list of programs that Windows starts.
+const NAME: &str = "Music Player";
+/// Passed when Windows starts the app: stay in the tray.
+const MINIMIZED: &str = "--minimized";
+/// Of the window when it opens for the first time.
+const SIZE: (f32, f32) = (1120.0, 740.0);
 
 thread_local! {
     // The system APIs behind this must stay on the main thread.
@@ -47,7 +53,12 @@ fn start(data: PathBuf, cache: PathBuf) -> Result<(), Box<dyn std::error::Error>
         Ok(tray) => TRAY.set(Some(tray)),
         Err(e) => log::warn!("tray icon unavailable: {e}"),
     }
-    show_main();
+    let quiet = std::env::args().any(|a| a == MINIMIZED) && TRAY.with_borrow(Option::is_some);
+    if quiet {
+        Timer::single_shot(Duration::from_secs(5), memory::trim);
+    } else {
+        show_main();
+    }
     core.scan();
     slint::run_event_loop_until_quit()?;
     core.save_session();
@@ -74,6 +85,9 @@ fn start_tray(core: &Arc<Core>) -> Result<gen::Tray, slint::PlatformError> {
 }
 
 fn quit() {
+    if let Some(core) = Core::get() {
+        remember_place(&core);
+    }
     let _ = slint::quit_event_loop();
 }
 
@@ -84,6 +98,7 @@ pub fn show_main() {
     let Some(core) = Core::get() else { return };
     let shown = crate::open(&core).and_then(|ui| {
         ui.win.window().on_close_requested(close_main);
+        place::open(ui.win.window(), &core.settings.lock().unwrap().window, SIZE);
         ui.win.show()
     });
     if let Err(e) = shown {
@@ -93,11 +108,33 @@ pub fn show_main() {
     Timer::single_shot(Duration::from_secs(5), memory::trim);
 }
 
+pub fn is_autostart() -> bool {
+    autostart::is_on(NAME)
+}
+
+pub fn set_autostart(on: bool) -> Result<(), String> {
+    autostart::set(NAME, on, MINIMIZED).map_err(|e| format!("Windows did not accept the change: {e}"))
+}
+
+/// Whether the app goes on without its main window.
+fn stays(core: &Core, mini_open: bool) -> bool {
+    let playing = core.player.lock().unwrap().playing;
+    let s = core.settings.lock().unwrap();
+    // Without a tray icon only the mini player leads back to the window.
+    (s.keep_playing && playing && TRAY.with_borrow(Option::is_some)) || (s.keep_mini && mini_open)
+}
+
+fn remember_place(core: &Core) {
+    let Some(at) = crate::ui().and_then(|ui| place::now(ui.win.window())) else { return };
+    if core.settings.lock().unwrap().window != at {
+        core.save_settings(|s| s.window = at);
+    }
+}
+
 fn close_main() -> CloseRequestResponse {
     let Some(core) = Core::get() else { return CloseRequestResponse::HideWindow };
-    let playing = core.player.lock().unwrap().playing;
-    let keep = core.settings.lock().unwrap().keep_playing && playing && TRAY.with_borrow(Option::is_some);
-    if !keep {
+    remember_place(&core);
+    if !stays(&core, MINI.with_borrow(Option::is_some)) {
         quit();
         return CloseRequestResponse::HideWindow;
     }
@@ -204,7 +241,11 @@ fn close_mini() {
         let _ = m.hide();
         crate::show::undress("mini");
         if let Some(core) = Core::get() {
-            core.set_visible(crate::ui().is_some());
+            let main_open = crate::ui().is_some();
+            core.set_visible(main_open);
+            if !main_open && !stays(&core, false) {
+                quit();
+            }
         }
     });
 }

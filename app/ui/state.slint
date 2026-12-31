@@ -182,6 +182,8 @@ export global Settings {
     in property <[string]> presets;
     in property <bool> replay-gain;
     in property <bool> keep-playing;
+    in property <bool> keep-mini;
+    in property <bool> autostart;
     in property <int> theme;
     /// Imported theme files. The first entry stands for none.
     in property <[string]> themes;
@@ -192,6 +194,8 @@ export global Settings {
     callback set-preset(name: string);
     callback set-replay-gain(on: bool);
     callback set-keep-playing(on: bool);
+    callback set-keep-mini(on: bool);
+    callback set-autostart(on: bool);
     callback set-theme(mode: int);
     callback use-theme(index: int);
     callback import-theme();
